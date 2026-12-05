@@ -9,10 +9,10 @@ XChroma predicts a 1-Mb contact map at 1-kb resolution from DNA sequence and chr
 ## Zero-shot prediction across human cell types
 
 <p align="center">
-  <img src="zero-shot-predictions.png" alt="Zero-shot XChroma predictions and ENCODE Hi-C (2026) contacts at the MYC locus in GM12878, K562, HCT116 and HepG2, shown side by side at native 1-kb resolution. ENCODE Hi-C (2026) is in the upper-right triangle and XChroma in the lower-left." width="960">
+  <img src="zero-shot-predictions.png" alt="XChroma training and cell-type-specific DNA-only prediction. The same contact-model weights are reused with cell-specific predicted accessibility. Four MYC examples show ENCODE Hi-C (2026) in the upper-right triangle and XChroma DNA-only predictions in the lower-left at 1-kb resolution." width="960">
 </p>
 
-These examples use DNA and experimental ATAC-seq with the same contact model across four human cell types. They show a **1-Mb interval at the MYC locus** at native **1-kb resolution**, with **ENCODE Hi-C (2026)** contacts above the diagonal and **XChroma** predictions below it.
+These DNA-only examples use cell-specific predicted ATAC-seq with the same frozen XChroma contact model across four human cell types. They show a **1-Mb interval at the MYC locus** at native **1-kb resolution**, with **ENCODE Hi-C (2026)** contacts above the diagonal and **XChroma DNA-only** predictions below it.
 
 ## Predict a contact map from DNA and ATAC
 
