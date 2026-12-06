@@ -1,0 +1,86 @@
+name: Publish XChroma to PyPI
+
+# Publishing is an explicit release action, never a side effect of a push or PR.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version in pyproject.toml to publish
+        required: true
+        type: string
+        default: '0.1.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xchroma-pypi-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify requested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text())['project']
+          assert project['name'] == 'xchroma'
+          assert project['version'] == os.environ['RELEASE_VERSION'], 'Version mismatch'
+          PY
+      - name: Build and validate distributions
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python - <<'PY'
+          import hashlib, json, zipfile
+          from pathlib import Path
+          wheel, = Path('dist').glob('*.whl')
+          with zipfile.ZipFile(wheel) as archive:
+              manifest = json.loads(archive.read('xtrain/checkpoints/current_model.json'))
+              digest = hashlib.sha256(archive.read('xtrain/model.py')).hexdigest()
+              assert digest == manifest['architecture']['sha256']
+              assert archive.read('xatac/config.json') == Path('xatac/config.json').read_bytes()
+              assert not any(p.endswith(('.pt', '.npz', '.npy', '.env')) for p in archive.namelist())
+          PY
+      - name: Smoke-test installed wheel outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/xchroma-smoke"
+          "$RUNNER_TEMP/xchroma-smoke/bin/python" -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          xchroma-smoke/bin/xchroma --version
+          xchroma-smoke/bin/xchroma --help
+          xchroma-smoke/bin/xchroma predict --help
+          xchroma-smoke/bin/xchroma weights --describe
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: xchroma-distributions
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: xchroma-distributions
+          path: dist/
+      - name: Publish using PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1

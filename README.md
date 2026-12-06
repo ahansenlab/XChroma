@@ -14,12 +14,26 @@ XChroma predicts a 1-Mb contact map at 1-kb resolution from DNA sequence and chr
 
 These DNA-only examples use cell-specific predicted ATAC-seq with the same frozen XChroma contact model across four human cell types. They show a **1-Mb interval at the MYC locus** at native **1-kb resolution**, with **ENCODE Hi-C (2026)** contacts above the diagonal and **XChroma DNA-only** predictions below it.
 
-## Predict a contact map from DNA and ATAC
+## Install
 
-Install the inference dependencies and download the ten contact-model checkpoint files from the [model release](https://github.com/ahansenlab/XChroma/releases/tag/main-model-avg10-30500-35000) into `weights/`:
+Python 3.10–3.12 is supported. For GPU inference, install the PyTorch build for
+your CUDA platform first.
 
 ```bash
-python -m pip install -r xtrain/requirements-inference.txt
+python -m pip install xchroma
+xchroma --version
+xchroma --help
+```
+
+Model checkpoints are downloaded separately. The package runs locally on your
+CPU or GPU and retains the existing `xtrain` and `xatac` interfaces below. See
+the [package guide](PACKAGE.md) for the `xchroma` commands and optional dependencies.
+
+## Predict a contact map from DNA and ATAC
+
+After installing XChroma, download the ten contact-model checkpoint files from the [model release](https://github.com/ahansenlab/XChroma/releases/tag/main-model-avg10-30500-35000) into `weights/`:
+
+```bash
 python -m xtrain.checkpoints.verify --weights-dir weights
 ```
 
@@ -52,7 +66,6 @@ calibration. Use the matching indexed hg38 reference FASTA. See the
 other cell types and the scope of each calibration.
 
 ```bash
-python -m pip install -r xatac/requirements.txt
 python -m xatac.predict \
   --checkpoint weights/xatac/gm12878/XChroma_xATAC_gm12878_step*.pt \
   --fasta /path/to/hg38.fa --assembly hg38 --chrom chr8 \

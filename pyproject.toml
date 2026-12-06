@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xchroma"
+version = "0.1.0"
+description = "Cell-type-specific 3D genome prediction from DNA and chromatin accessibility"
+readme = "PACKAGE.md"
+requires-python = ">=3.10,<3.13"
+license = "MIT"
+license-files = ["LICENSE", "xtrain/licenses/Selene.txt", "xbench/metrics/vendor/pollard/NOTICE.md"]
+dependencies = [
+  "numpy>=1.24,<3",
+  "torch>=2.2,<3",
+  "zstandard>=0.19",
+  "pysam>=0.22",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Homepage = "https://xchroma.ai"
+Source = "https://github.com/ahansenlab/XChroma"
+Documentation = "https://github.com/ahansenlab/XChroma#readme"
+Issues = "https://github.com/ahansenlab/XChroma/issues"
+
+[project.optional-dependencies]
+prepare = ["pyBigWig>=0.3.22"]
+metrics = [
+  "numpy>=1.26,<3",
+  "scipy>=1.12,<2",
+  "pandas>=2.1,<3",
+  "scikit-image>=0.22,<1",
+  "scikit-learn>=1.3,<2",
+  "matplotlib>=3.8,<4",
+  "cooltools==0.7.1",
+]
+
+[project.scripts]
+xchroma = "xchroma.cli:main"
+
+# Explicitly include the existing namespace packages, without tests or private data.
+[tool.setuptools]
+include-package-data = false
+packages = [
+  "xchroma", "xtrain", "xtrain.checkpoints", "xtrain.preprocess",
+  "xtrain.preprocess.atac", "xatac", "xbench", "xbench.metrics",
+  "xbench.metrics.vendor", "xbench.metrics.vendor.pollard",
+]
+
+[tool.setuptools.package-data]
+xtrain = ["licenses/*.txt"]
+"xtrain.checkpoints" = ["current_model.json"]
+"xtrain.preprocess.atac" = ["*.sh"]
+xatac = ["config.json"]
+"xbench.metrics.vendor.pollard" = ["NOTICE.md"]
