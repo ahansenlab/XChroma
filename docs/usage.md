@@ -11,7 +11,7 @@ platform first.
 
 ```bash
 pip install xchroma
-xchroma predict --fasta sequence.fa --cell-type GM12878 --out result
+xchroma predict --fasta sequence.fa --cell-type GM12878
 ```
 
 `sequence.fa` contains one **1,048,576-base** DNA sequence (FASTA or plain text,
@@ -23,9 +23,15 @@ The first run downloads about **161 MB**: one shared 3D-genome checkpoint
 parameter average of its ten source checkpoints, so prediction requires one
 forward pass through each model. Other cell types are not downloaded.
 
-Outputs include `result/map.png`, `result/prediction.npz` and a provenance
+Outputs include `sequence_GM12878/map.png`, `sequence_GM12878/prediction.npz` and a provenance
 manifest. The numerical matrix is in native **ln(O/E)** space; the PNG uses the
 orange YlOrRd palette with display-only P1–P99 limits.
+
+With **0.3.2 or later**, `--out` is optional. The default directory is named
+`GENE_CELL` for gene input or `filename_CELL` for DNA files. Existing default
+names receive `_2`, `_3`, and so on. Add `--out my_folder` to choose a new
+directory explicitly; existing paths are never overwritten. Supplied ATAC
+inputs use `filename_ATAC` when `--out` is omitted.
 
 Available cell types are **GM12878, HCT116, HepG2, K562 and THP-1**. Names are
 case-insensitive; `THP1` is accepted. The command selects CUDA when available,
@@ -34,7 +40,7 @@ otherwise CPU; use `--device cuda` or `--device cpu` to choose explicitly.
 ## Predict around a gene
 
 ```bash
-xchroma predict --gene MYC --cell-type K562 --out MYC_K562
+xchroma predict --gene MYC --cell-type K562
 ```
 
 Gene mode automatically resolves a human gene in **hg38/GRCh38**, fetches its
@@ -69,7 +75,7 @@ pipeline are the same as for a supplied DNA file. To update an older package:
 
 ```bash
 xchroma download --cell-type GM12878
-xchroma predict --fasta sequence.fa --cell-type GM12878 --out result --offline
+xchroma predict --fasta sequence.fa --cell-type GM12878 --offline
 ```
 
 Weights are size- and SHA256-checked, downloaded atomically, and cached under

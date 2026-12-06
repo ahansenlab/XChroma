@@ -22,12 +22,12 @@ pip install xchroma
 
 Use Python **3.10–3.12** on Linux or macOS. Inference runs on your own NVIDIA GPU
 when CUDA is available, otherwise on CPU. To update an older installation, run
-`pip install --upgrade xchroma`. TSS-centered gene-name input requires **0.3.1 or later**.
+`pip install --upgrade xchroma`. The commands below use **0.3.2 or later**.
 
 ### Gene name + cell type
 
 ```bash
-xchroma predict --gene MYC --cell-type K562 --out MYC_K562
+xchroma predict --gene MYC --cell-type K562
 ```
 
 XChroma finds the human gene in **hg38/GRCh38**, downloads only the surrounding
@@ -41,7 +41,7 @@ centering option is needed. Gene symbols and Ensembl gene IDs are accepted.
 ### DNA sequence + cell type
 
 ```bash
-xchroma predict --fasta dna.txt --cell-type GM12878 --out result
+xchroma predict --fasta dna.txt --cell-type GM12878
 ```
 
 Supply one **1,048,576-base** sequence containing A/C/G/T/N, in plain-text TXT
@@ -53,7 +53,10 @@ or single-record FASTA format. XChroma predicts the central **1,000,000 bp** at
 Available cells: **GM12878, HCT116, HepG2, K562 and THP-1**. Names are
 case-insensitive; `THP1` is also accepted.
 
-Both input modes save these files in the directory specified by `--out`:
+Results are saved automatically to `MYC_K562/` or `dna_GM12878/` for the examples
+above. Add `--out my_folder` to choose a different location.
+
+Each result directory contains:
 
 | File | Contents |
 | --- | --- |
@@ -61,7 +64,8 @@ Both input modes save these files in the directory specified by `--out`:
 | `prediction.npz` | 1000 × 1000 numerical matrix in native ln(O/E), with coordinates and cell type |
 | `manifest.json` | Model, input and reference information for reproducing the prediction |
 
-Choose a new output directory for each run.
+If the default directory already exists, XChroma adds `_2`, `_3`, and so on.
+An explicit `--out` must name a new directory; existing results are never overwritten.
 
 The first prediction automatically downloads **two averaged checkpoints**, about
 **161 MB** in total: one shared XChroma model and one DNA-to-accessibility model

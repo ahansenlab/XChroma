@@ -93,7 +93,8 @@ def build_parser():
     mode.add_argument("--cell-type", type=cell_type, choices=CELLS, help="Predict accessibility from DNA; names are case-insensitive")
     mode.add_argument("--atac-dir", type=Path, help="Native log1p ATAC directory; requires --region and --assembly")
     mode.add_argument("--atac-npz", type=Path, help="Normalized xatac NPZ plus JSON sidecar; requires --region and --assembly")
-    parser.add_argument("--out", type=Path, required=True, help="New output directory; never overwrites an existing path")
+    parser.add_argument("--out", type=Path,
+                        help="Output directory (default: GENE_CELL or filename_CELL; adds _2, _3 if needed)")
     parser.add_argument("--region", type=_region, help="Exactly 1 Mb, 0-based half-open chrom:start-end")
     parser.add_argument("--assembly", help="Reference assembly, required with --region; --gene defaults to hg38")
     parser.add_argument("--profile", choices=("mean", "ensemble"), default=None,
@@ -108,6 +109,19 @@ def build_parser():
     return parser
 
 
+def _default_output(args):
+    source = args.gene.strip().upper() if args.gene is not None else args.fasta.stem
+    # Input labels name a single directory in the working directory, never a path.
+    label = re.sub(r"[^A-Za-z0-9_.-]+", "_", source).strip("._-")[:120] or "prediction"
+    base = f"{label}_{args.cell_type or 'ATAC'}"
+    candidate = Path(base)
+    suffix = 2
+    while os.path.lexists(candidate):
+        candidate = Path(f"{base}_{suffix}")
+        suffix += 1
+    return candidate
+
+
 def validate_inputs(args):
     """Fully validate user inputs before importing inference models or downloading weights."""
     if args.threads < 1:
@@ -120,6 +134,8 @@ def validate_inputs(args):
             raise ValueError("--global-p99 applies only to --atac-dir")
         if not math.isfinite(args.global_p99) or args.global_p99 <= 1e-6:
             raise ValueError("--global-p99 must be finite and greater than 1e-6")
+    if args.out is None:
+        args.out = _default_output(args)
     if os.path.lexists(args.out):
         raise FileExistsError(f"Output path already exists: {args.out}")
     ancestor = args.out.parent

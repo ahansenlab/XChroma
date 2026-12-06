@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xchroma"
-version = "0.3.1"
+version = "0.3.2"
 description = "Cell-type-specific 3D genome prediction from DNA and chromatin accessibility"
 readme = "docs/usage.md"
 requires-python = ">=3.10,<3.13"
