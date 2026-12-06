@@ -209,7 +209,7 @@ def _center(annotation, choice):
     else:
         candidates = [t for t in transcripts if t.get("is_canonical") == 1]
     if len(candidates) != 1:
-        raise GeneReferenceError("A unique canonical transcript is required for --center tss")
+        raise GeneReferenceError("Gene-centered prediction requires a unique canonical transcript")
     transcript = candidates[0]
     if canonical and "." in canonical and transcript.get("version") != int(canonical.split(".")[1]):
         raise GeneReferenceError("Canonical transcript version does not match its annotation")
@@ -222,7 +222,7 @@ def _center(annotation, choice):
                     "start": first - 1, "end": last, "strand": transcript["strand"]}
 
 
-def prepare_gene(gene, center="midpoint", assembly=None, cache_dir=None, offline=False):
+def prepare_gene(gene, center="tss", assembly=None, cache_dir=None, offline=False):
     """Return one 1,048,576-base context and its central 1-Mb genomic coordinates."""
     if assembly is not None and str(assembly).casefold() not in ("hg38", "grch38"):
         raise GeneReferenceError("--gene currently supports only human GRCh38/hg38")

@@ -22,7 +22,7 @@ pip install xchroma
 
 Use Python **3.10–3.12** on Linux or macOS. Inference runs on your own NVIDIA GPU
 when CUDA is available, otherwise on CPU. To update an older installation, run
-`pip install --upgrade xchroma`. Gene-name input requires **0.3.0 or later**.
+`pip install --upgrade xchroma`. TSS-centered gene-name input requires **0.3.1 or later**.
 
 ### Gene name + cell type
 
@@ -32,14 +32,11 @@ xchroma predict --gene MYC --cell-type K562 --out MYC_K562
 
 XChroma finds the human gene in **hg38/GRCh38**, downloads only the surrounding
 reference DNA from [Ensembl](https://rest.ensembl.org/), and predicts a **1-Mb
-3D-genome map centered on the gene midpoint** at **1-kb resolution**. No DNA file
-or whole-genome download is needed. Gene symbols and Ensembl gene IDs are accepted.
-
-To center on the canonical transcript's transcription start site (TSS):
-
-```bash
-xchroma predict --gene MYC --center tss --cell-type K562 --out MYC_TSS_K562
-```
+3D-genome map centered on the transcription start site (TSS)** at **1-kb
+resolution**. The TSS is where RNA transcription begins; centering on it places
+the gene's promoter region in the middle of the map. XChroma uses the TSS of
+Ensembl's canonical transcript. No DNA file, whole-genome download or additional
+centering option is needed. Gene symbols and Ensembl gene IDs are accepted.
 
 ### DNA sequence + cell type
 

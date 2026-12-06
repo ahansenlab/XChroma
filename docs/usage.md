@@ -39,13 +39,11 @@ xchroma predict --gene MYC --cell-type K562 --out MYC_K562
 
 Gene mode automatically resolves a human gene in **hg38/GRCh38**, fetches its
 surrounding **1,048,576-base** reference DNA, and predicts the central **1 Mb**.
-The default `--center midpoint` places the midpoint of the annotated gene span
-at the center. To center on the canonical transcript's transcription start
-site:
-
-```bash
-xchroma predict --gene MYC --center tss --cell-type K562 --out MYC_TSS_K562
-```
+The map is centered on the **transcription start site (TSS)** of Ensembl's
+canonical transcript. This is where RNA transcription begins, placing the
+gene's promoter region at the center with approximately 500 kb on either side.
+No additional centering option is needed. This default requires version
+**0.3.1 or later**.
 
 Symbols and Ensembl gene IDs are supported. Annotation and regional reference
 DNA come from the official [Ensembl REST service](https://rest.ensembl.org/).

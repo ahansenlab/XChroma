@@ -86,9 +86,9 @@ def build_parser():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--fasta", "--genome-fa", dest="fasta", type=Path,
                         help="One 1,048,576-base FASTA/plain-DNA sequence, or an indexed reference FASTA with --region")
-    source.add_argument("--gene", help="Human gene symbol, e.g. MYC; fetch its hg38 genomic context")
+    source.add_argument("--gene", help="Human gene symbol or ENSG ID; predict its hg38 context centered on the TSS")
     parser.add_argument("--center", choices=("midpoint", "tss"), default=None,
-                        help="For --gene: gene midpoint (default) or canonical-transcript TSS")
+                        help=argparse.SUPPRESS)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--cell-type", type=cell_type, choices=CELLS, help="Predict accessibility from DNA; names are case-insensitive")
     mode.add_argument("--atac-dir", type=Path, help="Native log1p ATAC directory; requires --region and --assembly")
@@ -137,7 +137,7 @@ def validate_inputs(args):
         if not args.gene.strip():
             raise ValueError("--gene requires a nonempty human gene symbol")
         from .genes import prepare_gene
-        center = args.center or "midpoint"
+        center = args.center or "tss"
         print(f"Resolving {args.gene} and its hg38 DNA context ({center})…", file=sys.stderr, flush=True)
         bundle = prepare_gene(args.gene, center=center, assembly=args.assembly,
                               cache_dir=args.cache_dir, offline=args.offline)

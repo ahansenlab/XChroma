@@ -8,7 +8,7 @@ on:
         description: Exact version in pyproject.toml to publish
         required: true
         type: string
-        default: '0.3.0'
+        default: '0.3.1'
 
 permissions:
   contents: read
