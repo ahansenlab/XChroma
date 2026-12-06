@@ -39,6 +39,7 @@ except SystemExit as exc:
     assert exc.code == 0
 assert 'torch' not in sys.modules
 assert 'xchroma.weights' not in sys.modules
+assert 'xchroma.genes' not in sys.modules
 """
         result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                                 cwd=Path(inference.__file__).resolve().parents[1], timeout=20)
@@ -317,6 +318,127 @@ assert 'xchroma.weights' not in sys.modules
         renderer.assert_called_once_with(self.out / "prediction.npz", self.out / "map.png")
         self.assertEqual(record["plot"]["sha256"], inference.sha256(self.out / "map.png"))
         self.assertEqual(record["status"], "COMPLETE")
+
+    def gene_args(self, *extra):
+        return inference.build_parser().parse_args(["--gene", "MYC", "--cell-type", "K562",
+            "--out", str(self.out), "--device", "cpu", "--threads", "1", "--no-plot", *extra])
+
+    def gene_bundle(self, *, strand=1, center="midpoint", sequence=None):
+        # Deliberately asymmetric sequence exposes unintended reverse complementation.
+        sequence = sequence or (b"A" * 100_000 + b"C" * (inference.NATIVE_BP - 100_000))
+        position = 127_735_434 if center == "midpoint" else 127_739_101
+        start, end = position - 500_000, position + 500_000
+        return {"sequence": sequence,
+            "gene": {"symbol": "MYC", "center": center, "center0": position, "strand": strand,
+                "ensembl_id": "ENSG_FIXTURE", "version": 1,
+                "gene_coordinates": {"start": position - 20_000, "end": position + 20_000},
+                "native_context": {"assembly": "hg38", "chrom": "chr8",
+                    "start": start - inference.CROP_START, "end": end + inference.CROP_START}},
+            "output_coordinates": {"assembly": "hg38", "chrom": "chr8", "start": start, "end": end}}
+
+    def test_gene_mode_arguments_fail_before_gene_or_weight_network(self):
+        bad_args = [("--region", "chr8:127235434-128235434"), ("--assembly", "mm39"),
+                    ("--threads", "0"), ("--global-p99", "1"), ("--gene", " "),
+                    ("--weights-dir", str(self.cache), "--profile", "mean")]
+        with patch("xchroma.genes.prepare_gene") as gene, patch.object(weights, "ensure_contact_weights") as contact:
+            for extra in bad_args:
+                with self.subTest(extra=extra), self.assertRaises(ValueError):
+                    inference.run(self.gene_args(*extra))
+            self.out.mkdir()
+            with self.assertRaises(FileExistsError):
+                inference.run(self.gene_args())
+            self.out.rmdir()
+            parent_file = self.base / "not-a-directory"
+            parent_file.write_text("keep")
+            with self.assertRaisesRegex(ValueError, "parent is not a directory"):
+                inference.run(self.gene_args("--out", str(parent_file / "result")))
+            with self.assertRaisesRegex(ValueError, "only to --gene"):
+                inference.run(self.args("--center", "midpoint"))
+            for option in ("--atac-dir", "--atac-npz"):
+                supplied = inference.build_parser().parse_args(["--gene", "MYC", option, str(self.base), "--out", str(self.out)])
+                with self.assertRaisesRegex(ValueError, "requires --cell-type"):
+                    inference.run(supplied)
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.gene_args("--fasta", str(self.sequence))
+            gene.assert_not_called()
+            contact.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_gene_defaults_and_offline_pass_through(self):
+        bundle = self.gene_bundle()
+        with patch("xchroma.genes.prepare_gene", return_value=bundle) as gene:
+            prepared = inference.validate_inputs(self.gene_args("--offline", "--cache-dir", str(self.cache)))
+        gene.assert_called_once_with("MYC", center="midpoint", assembly=None, cache_dir=self.cache, offline=True)
+        self.assertEqual(prepared["sequence"], bundle["sequence"])
+        self.assertEqual(prepared["output_coordinates"], bundle["output_coordinates"])
+        self.assertEqual((prepared["chrom"], prepared["start"], prepared["end"]),
+                         (inference.CONTIG, 24288, 1024288))
+        self.assertEqual(prepared["input"]["sequence_orientation"], "genomic plus strand")
+        self.assertFalse(self.out.exists())
+
+    def test_malformed_gene_provider_data_does_not_download_weights(self):
+        with patch.object(weights, "ensure_contact_weights") as contact:
+            bundle = self.gene_bundle(sequence=b"A" * 1000)
+            with patch("xchroma.genes.prepare_gene", return_value=bundle), self.assertRaisesRegex(ValueError, "exactly"):
+                inference.run(self.gene_args())
+            bundle = self.gene_bundle()
+            bundle["output_coordinates"]["end"] += 1000
+            with patch("xchroma.genes.prepare_gene", return_value=bundle), self.assertRaisesRegex(ValueError, "1-Mb"):
+                inference.run(self.gene_args())
+            bundle = self.gene_bundle()
+            bundle["gene"]["center0"] += 1
+            with patch("xchroma.genes.prepare_gene", return_value=bundle), self.assertRaisesRegex(ValueError, "disagree"):
+                inference.run(self.gene_args())
+            contact.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_gene_and_direct_dna_have_identical_model_input_negative_strand_keeps_genomic_orientation(self):
+        self.runtime()
+        bundle = self.gene_bundle(strand=-1, center="tss")
+        self.sequence.write_bytes(bundle["sequence"])
+        arrays = []
+        original_forward = inference._contact_forward
+        def capture(x, *args):
+            arrays.append(x.copy())
+            return original_forward(x, *args)
+        with patch.object(inference, "_contact_forward", side_effect=capture):
+            direct = inference.run(self.args("--cell-type", "K562"))
+            gene_out = self.base / "gene-result"
+            with patch("xchroma.genes.prepare_gene", return_value=bundle) as provider:
+                record = inference.run(self.gene_args("--center", "tss", "--assembly", "GRCh38", "--out", str(gene_out)))
+        provider.assert_called_once_with("MYC", center="tss", assembly="GRCh38", cache_dir=None, offline=False)
+        np.testing.assert_array_equal(arrays[0], arrays[1])
+        self.assertEqual(record["input"]["prepared"]["input_sha256"], direct["input"]["prepared"]["input_sha256"])
+        coords = bundle["output_coordinates"]
+        for key, value in coords.items():
+            self.assertEqual(record[key], value)
+        self.assertEqual(record["internal_sequence_coordinates"], {"assembly": "user_sequence", "chrom": inference.CONTIG,
+            "start": 24288, "end": 1024288})
+        self.assertEqual(record["gene"]["strand"], -1)
+        self.assertEqual(record["input"]["native_genomic_context"], bundle["gene"]["native_context"])
+        with np.load(gene_out / "prediction.npz", allow_pickle=False) as result:
+            for key, value in coords.items():
+                self.assertEqual(result[key].item(), value)
+            self.assertEqual(result["gene_symbol"].item(), "MYC")
+            self.assertEqual(result["center_mode"].item(), "tss")
+            self.assertEqual(result["center_position"].item(), bundle["gene"]["center0"])
+            self.assertEqual(result["gene_strand"].item(), -1)
+        atac_metadata = json.loads((gene_out / "accessibility.npz.json").read_text())
+        self.assertEqual((atac_metadata["chrom"], atac_metadata["start"], atac_metadata["end"]),
+                         (inference.CONTIG, 24288, 1024288))
+        self.assertEqual(record["status"], "COMPLETE")
+
+    def test_gene_midpoint_full_pipeline_reports_actual_genomic_coordinates(self):
+        self.runtime()
+        bundle = self.gene_bundle()
+        with patch("xchroma.genes.prepare_gene", return_value=bundle):
+            record = inference.run(self.gene_args())
+        with np.load(self.out / "prediction.npz", allow_pickle=False) as result:
+            self.assertEqual(result["center_mode"].item(), "midpoint")
+            self.assertEqual(result["start"].item(), bundle["gene"]["center0"] - 500_000)
+            self.assertEqual(result["end"].item(), bundle["gene"]["center0"] + 500_000)
+            self.assertEqual(result["assembly"].item(), "hg38")
+        self.assertEqual(record["input"]["native_length_bp"], inference.NATIVE_BP)
 
 
 if __name__ == "__main__":

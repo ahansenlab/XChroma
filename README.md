@@ -17,7 +17,7 @@ These DNA-only examples use cell-specific predicted ATAC-seq with the same froze
 ## Install and predict
 
 ```bash
-python -m pip install --upgrade xchroma
+pip install xchroma
 xchroma predict --fasta sequence.fa --cell-type GM12878 --out result
 ```
 
@@ -32,6 +32,23 @@ checkpoint and one averaged checkpoint for the selected cell type** (about
 161 MB total). Later runs reuse the cache. Each checkpoint averages the
 parameters of its ten original models; this is the website's 1+1 profile.
 Available cells: **GM12878, HCT116, HepG2, K562 and THP-1**.
+
+### Predict around a gene
+
+```bash
+xchroma predict --gene MYC --cell-type K562 --out MYC_K562
+```
+
+This finds the human gene in **hg38/GRCh38**, fetches only its surrounding
+1,048,576-base reference DNA from [Ensembl](https://rest.ensembl.org/), and
+predicts a **1-Mb map centered on the gene midpoint**. You do not need a DNA
+file or a whole-genome download. The output records the gene and genomic
+coordinates, and the reference sequence is cached for reuse.
+
+Use `--center tss` to center on the Ensembl canonical transcript's transcription
+start site instead. Gene symbols and Ensembl gene IDs are supported. Gene-name
+input currently uses the human reference genome; supplied DNA still works as
+before. Update an older installation with `pip install --upgrade xchroma`.
 
 To download ahead of time or use the original ten-output ensemble:
 

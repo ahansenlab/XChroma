@@ -8,7 +8,7 @@ on:
         description: Exact version in pyproject.toml to publish
         required: true
         type: string
-        default: '0.2.0'
+        default: '0.3.0'
 
 permissions:
   contents: read
@@ -42,6 +42,7 @@ jobs:
       - name: Build and validate distributions
         run: |
           python -m unittest discover -s tests -p 'test_weight_cache.py' -q
+          python -m unittest discover -s tests -p 'test_gene_reference.py' -q
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*

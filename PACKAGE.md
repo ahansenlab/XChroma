@@ -10,7 +10,7 @@ Use Linux or macOS with Python 3.10–3.12. For GPU inference, install the PyTor
 platform first.
 
 ```bash
-python -m pip install --upgrade xchroma
+pip install xchroma
 xchroma predict --fasta sequence.fa --cell-type GM12878 --out result
 ```
 
@@ -30,6 +30,42 @@ orange YlOrRd palette with display-only P1–P99 limits.
 Available cell types are **GM12878, HCT116, HepG2, K562 and THP-1**. Names are
 case-insensitive; `THP1` is accepted. The command selects CUDA when available,
 otherwise CPU; use `--device cuda` or `--device cpu` to choose explicitly.
+
+## Predict around a gene
+
+```bash
+xchroma predict --gene MYC --cell-type K562 --out MYC_K562
+```
+
+Gene mode automatically resolves a human gene in **hg38/GRCh38**, fetches its
+surrounding **1,048,576-base** reference DNA, and predicts the central **1 Mb**.
+The default `--center midpoint` places the midpoint of the annotated gene span
+at the center. To center on the canonical transcript's transcription start
+site:
+
+```bash
+xchroma predict --gene MYC --center tss --cell-type K562 --out MYC_TSS_K562
+```
+
+Symbols and Ensembl gene IDs are supported. Annotation and regional reference
+DNA come from the official [Ensembl REST service](https://rest.ensembl.org/).
+Only the requested sequence is downloaded, not the entire genome. Queries are
+cached under the XChroma cache; `--offline` can repeat a previously cached query
+when the model weights are also cached.
+
+The PNG labels the gene, cell type and genomic coordinates. `prediction.npz`
+contains the genomic interval, gene symbol and centering mode, and
+`manifest.json` records the resolved gene, annotation source and sequence hash.
+Negative-strand genes retain the reference chromosome's forward orientation;
+TSS selection accounts for the strand. Windows too close to a chromosome end
+are rejected rather than padded or shifted. Unresolvable or ambiguous gene
+names produce an error rather than selecting a different gene silently.
+
+Gene mode currently supports human hg38 only and cannot be combined with
+`--fasta`, `--region` or supplied ATAC. It uses reference DNA, not a cell line's
+individual genotype. The model, cell-specific calibration and prediction
+pipeline are the same as for a supplied DNA file. To update an older package:
+`pip install --upgrade xchroma`.
 
 ## Cache weights ahead of time
 

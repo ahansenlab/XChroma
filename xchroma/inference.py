@@ -83,15 +83,19 @@ def _region(value):
 def build_parser():
     parser = argparse.ArgumentParser(prog="xchroma predict",
         description="Predict a cell-type-specific 3D genome map from DNA, optionally with supplied ATAC.")
-    parser.add_argument("--fasta", "--genome-fa", dest="fasta", type=Path, required=True,
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--fasta", "--genome-fa", dest="fasta", type=Path,
                         help="One 1,048,576-base FASTA/plain-DNA sequence, or an indexed reference FASTA with --region")
+    source.add_argument("--gene", help="Human gene symbol, e.g. MYC; fetch its hg38 genomic context")
+    parser.add_argument("--center", choices=("midpoint", "tss"), default=None,
+                        help="For --gene: gene midpoint (default) or canonical-transcript TSS")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--cell-type", type=cell_type, choices=CELLS, help="Predict accessibility from DNA; names are case-insensitive")
     mode.add_argument("--atac-dir", type=Path, help="Native log1p ATAC directory; requires --region and --assembly")
     mode.add_argument("--atac-npz", type=Path, help="Normalized xatac NPZ plus JSON sidecar; requires --region and --assembly")
     parser.add_argument("--out", type=Path, required=True, help="New output directory; never overwrites an existing path")
     parser.add_argument("--region", type=_region, help="Exactly 1 Mb, 0-based half-open chrom:start-end")
-    parser.add_argument("--assembly", help="Reference assembly, required with --region")
+    parser.add_argument("--assembly", help="Reference assembly, required with --region; --gene defaults to hg38")
     parser.add_argument("--profile", choices=("mean", "ensemble"), default=None,
                         help="mean (default): published averaged weights; ensemble: ten original members per model")
     parser.add_argument("--cache-dir", type=Path)
@@ -118,6 +122,49 @@ def validate_inputs(args):
             raise ValueError("--global-p99 must be finite and greater than 1e-6")
     if os.path.lexists(args.out):
         raise FileExistsError(f"Output path already exists: {args.out}")
+    ancestor = args.out.parent
+    while not ancestor.exists() and ancestor != ancestor.parent:
+        ancestor = ancestor.parent
+    if not ancestor.is_dir():
+        raise ValueError(f"Output parent is not a directory: {ancestor}")
+    if args.gene is not None:
+        if args.region is not None:
+            raise ValueError("--gene determines its genomic interval and cannot be combined with --region")
+        if args.cell_type is None:
+            raise ValueError("--gene requires --cell-type; supplied ATAC modes require --fasta")
+        if args.assembly is not None and args.assembly.casefold() not in ("hg38", "grch38"):
+            raise ValueError("--gene currently supports human hg38/GRCh38 only")
+        if not args.gene.strip():
+            raise ValueError("--gene requires a nonempty human gene symbol")
+        from .genes import prepare_gene
+        center = args.center or "midpoint"
+        print(f"Resolving {args.gene} and its hg38 DNA context ({center})…", file=sys.stderr, flush=True)
+        bundle = prepare_gene(args.gene, center=center, assembly=args.assembly,
+                              cache_dir=args.cache_dir, offline=args.offline)
+        sequence, gene, coordinates = bundle["sequence"], bundle["gene"], bundle["output_coordinates"]
+        if not isinstance(sequence, bytes) or len(sequence) != NATIVE_BP:
+            raise ValueError("Gene context must contain exactly 1,048,576 DNA bases")
+        _validate_bases(sequence)
+        if (coordinates.get("assembly") != "hg38" or not re.fullmatch(r"chr(?:[1-9]|1[0-9]|2[0-2]|X|Y)", coordinates.get("chrom", ""))
+                or not all(type(coordinates.get(key)) is int for key in ("start", "end"))
+                or coordinates["start"] < CROP_START or coordinates["end"] - coordinates["start"] != CONTACT_BP):
+            raise ValueError("Gene output coordinates must describe a complete 1-Mb hg38 interval")
+        if (gene.get("center") != center or gene.get("center0") != coordinates["start"] + CONTACT_BP // 2
+                or gene.get("strand") not in (-1, 1) or not isinstance(gene.get("symbol"), str) or not gene["symbol"]):
+            raise ValueError("Gene metadata and output coordinates disagree")
+        context = gene.get("native_context", {})
+        expected_context = {"assembly": "hg38", "chrom": coordinates["chrom"],
+                            "start": coordinates["start"] - CROP_START, "end": coordinates["end"] + CROP_START}
+        if not isinstance(context, dict) or any(context.get(key) != value for key, value in expected_context.items()):
+            raise ValueError("Gene native context and predicted genomic interval disagree")
+        receipt = {"format": "gene_context", "requested_gene": args.gene,
+            "sequence_sha256": hashlib.sha256(sequence).hexdigest(), "native_length_bp": len(sequence),
+            "native_genomic_context": gene["native_context"], "sequence_orientation": "genomic plus strand"}
+        return {"sequence": sequence, "fasta": None, "assembly": "user_sequence", "chrom": CONTIG,
+                "start": CROP_START, "end": CROP_START + CONTACT_BP, "input": receipt, "x": None,
+                "gene": gene, "output_coordinates": coordinates}
+    if args.center is not None:
+        raise ValueError("--center applies only to --gene")
     if not args.fasta.is_file():
         raise ValueError(f"Input file does not exist: {args.fasta}")
     if args.region is None:
@@ -253,6 +300,8 @@ def run(args):
     import torch
     from xtrain.checkpoints.verify import read_manifest
     sources = _source_hashes()
+    if "gene" in prepared:
+        sources["xchroma/genes.py"] = sha256(Path(__file__).with_name("genes.py"))
     if sources["xtrain/model.py"] != read_manifest()["architecture"]["sha256"]:
         raise ValueError("Contact model source differs from the architecture bound to the weights")
     device = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
@@ -263,14 +312,19 @@ def run(args):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     args.out.mkdir(parents=True, exist_ok=False)
+    internal_coordinates = {key: prepared[key] for key in ("assembly", "chrom", "start", "end")}
+    output_coordinates = prepared.get("output_coordinates", internal_coordinates)
     record = {"status": "INPUTS_VERIFIED", "started_utc": datetime.now(timezone.utc).isoformat(),
         "profile": args.profile, "cell_type": args.cell_type, "source_sha256": sources,
-        "assembly": prepared["assembly"], "chrom": prepared["chrom"],
-        "start": prepared["start"], "end": prepared["end"], "coordinate_convention": "0-based half-open",
+        **output_coordinates, "coordinate_convention": "0-based half-open",
         "resolution_bp": 1000, "input": prepared["input"], "inference_executed": False,
         "completed_members": [], "runtime": {"python": platform.python_version(), "numpy": np.__version__,
             "torch": torch.__version__, "device": device, "threads": args.threads,
             "forward_dtype": "float32", "accumulation_dtype": "float64", "autocast": False, "tf32": False}}
+    if "gene" in prepared:
+        record["gene"] = prepared["gene"]
+        record["internal_sequence_coordinates"] = internal_coordinates
+        record["internal_coordinate_convention"] = "0-based half-open offsets in native_context.fasta"
     receipt_path = args.out / "manifest.json"
     save = lambda: _save_record(receipt_path, record)
     save()
@@ -280,7 +334,9 @@ def run(args):
         if prepared["sequence"] is not None:
             prepared["fasta"] = _write_fasta(args.out, prepared.pop("sequence"))
             record["input"]["canonical_fasta_sha256"] = sha256(prepared["fasta"])
-            record["input"]["coordinates_note"] = "Offsets in the submitted sequence, not genomic coordinates"
+            record["input"]["coordinates_note"] = (
+                "Accessibility and prepared-input metadata use local sequence offsets; prediction.npz and this manifest use hg38 genomic coordinates"
+                if "gene" in prepared else "Offsets in the submitted sequence, not genomic coordinates")
         record["status"] = "RESOLVING_WEIGHTS"
         save()
         print(f"Resolving verified {args.profile} weights…", file=sys.stderr, flush=True)
@@ -326,12 +382,17 @@ def run(args):
         record["inference_executed"] = True
         output = args.out / "prediction.npz"
         temporary = args.out / ".prediction.npz.tmp"
+        gene_arrays = {}
+        if "gene" in prepared:
+            gene = prepared["gene"]
+            gene_arrays = {"gene_symbol": np.array(gene["symbol"]), "center_mode": np.array(gene["center"]),
+                "center_position": np.int64(gene["center0"]), "gene_strand": np.int8(gene["strand"])}
         with temporary.open("wb") as stream:
-            np.savez_compressed(stream, prediction=mean, chrom=np.array(prepared["chrom"]),
-                start=np.array(prepared["start"]), end=np.array(prepared["end"]), bin_bp=np.array(1000),
-                assembly=np.array(prepared["assembly"]), value_space=np.array("native ln(O/E)"),
+            np.savez_compressed(stream, prediction=mean, chrom=np.array(output_coordinates["chrom"]),
+                start=np.array(output_coordinates["start"]), end=np.array(output_coordinates["end"]), bin_bp=np.array(1000),
+                assembly=np.array(output_coordinates["assembly"]), value_space=np.array("native ln(O/E)"),
                 model_id=np.array(contact["model_id"]), profile=np.array(args.profile),
-                cell=np.array(args.cell_type or ""))
+                cell=np.array(args.cell_type or ""), **gene_arrays)
         temporary.replace(output)
         record["output"] = {"file": output.name, "sha256": sha256(output), "shape": list(mean.shape),
             "dtype": str(mean.dtype), "value_space": "native ln(O/E)",
