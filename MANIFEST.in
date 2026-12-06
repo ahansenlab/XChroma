@@ -1,0 +1,7 @@
+prune tests
+prune xtrain/tests
+prune xatac/tests
+prune xbench/tests
+prune build
+prune dist
+global-exclude __pycache__ *.py[cod] .DS_Store

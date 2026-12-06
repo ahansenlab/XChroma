@@ -14,58 +14,66 @@ XChroma predicts a 1-Mb contact map at 1-kb resolution from DNA sequence and chr
 
 These DNA-only examples use cell-specific predicted ATAC-seq with the same frozen XChroma contact model across four human cell types. They show a **1-Mb interval at the MYC locus** at native **1-kb resolution**, with **ENCODE Hi-C (2026)** contacts above the diagonal and **XChroma DNA-only** predictions below it.
 
-## Install and predict
+## Quick start
 
 ```bash
 pip install xchroma
-xchroma predict --fasta sequence.fa --cell-type GM12878 --out result
 ```
 
-Supply one **1,048,576-base DNA sequence**, in FASTA or plain text. XChroma
-predicts the central **1 Mb** at **1-kb resolution**, saving an orange 3D-genome
-map (`result/map.png`), numerical predictions (`result/prediction.npz`) and a
-provenance manifest. Python 3.10–3.12 is supported. CUDA is selected when
-available, otherwise inference runs on CPU.
+Use Python **3.10–3.12** on Linux or macOS. Inference runs on your own NVIDIA GPU
+when CUDA is available, otherwise on CPU. To update an older installation, run
+`pip install --upgrade xchroma`. Gene-name input requires **0.3.0 or later**.
 
-The first run automatically downloads and verifies **one averaged contact
-checkpoint and one averaged checkpoint for the selected cell type** (about
-161 MB total). Later runs reuse the cache. Each checkpoint averages the
-parameters of its ten original models; this is the website's 1+1 profile.
-Available cells: **GM12878, HCT116, HepG2, K562 and THP-1**.
-
-### Predict around a gene
+### Gene name + cell type
 
 ```bash
 xchroma predict --gene MYC --cell-type K562 --out MYC_K562
 ```
 
-This finds the human gene in **hg38/GRCh38**, fetches only its surrounding
-1,048,576-base reference DNA from [Ensembl](https://rest.ensembl.org/), and
-predicts a **1-Mb map centered on the gene midpoint**. You do not need a DNA
-file or a whole-genome download. The output records the gene and genomic
-coordinates, and the reference sequence is cached for reuse.
+XChroma finds the human gene in **hg38/GRCh38**, downloads only the surrounding
+reference DNA from [Ensembl](https://rest.ensembl.org/), and predicts a **1-Mb
+3D-genome map centered on the gene midpoint** at **1-kb resolution**. No DNA file
+or whole-genome download is needed. Gene symbols and Ensembl gene IDs are accepted.
 
-Use `--center tss` to center on the Ensembl canonical transcript's transcription
-start site instead. Gene symbols and Ensembl gene IDs are supported. Gene-name
-input currently uses the human reference genome; supplied DNA still works as
-before. Update an older installation with `pip install --upgrade xchroma`.
-
-To download ahead of time or use the original ten-output ensemble:
+To center on the canonical transcript's transcription start site (TSS):
 
 ```bash
-xchroma download --cell-type GM12878
-xchroma predict --fasta sequence.fa --cell-type GM12878 --out result --offline
-xchroma predict --fasta sequence.fa --cell-type GM12878 --profile ensemble --out result_ensemble
+xchroma predict --gene MYC --center tss --cell-type K562 --out MYC_TSS_K562
 ```
 
-For a reference-genome interval:
+### DNA sequence + cell type
 
 ```bash
-xchroma predict --genome-fa hg38.fa --assembly hg38 \
-  --region chr8:127000000-128000000 --cell-type GM12878 --out result
+xchroma predict --fasta dna.txt --cell-type GM12878 --out result
 ```
 
-See the [package guide](PACKAGE.md) for caching, measured ATAC inputs, model
-profiles, calibration scope and output details. The original source interfaces
-remain available in the [contact-model guide](xtrain/GETTING_STARTED.md),
+Supply one **1,048,576-base** sequence containing A/C/G/T/N, in plain-text TXT
+or single-record FASTA format. XChroma predicts the central **1,000,000 bp** at
+**1-kb resolution**. You can supply an edited sequence in the same way.
+
+### Cell types and results
+
+Available cells: **GM12878, HCT116, HepG2, K562 and THP-1**. Names are
+case-insensitive; `THP1` is also accepted.
+
+Both input modes save these files in the directory specified by `--out`:
+
+| File | Contents |
+| --- | --- |
+| `map.png` | Predicted 3D-genome map; gene mode includes the gene name and genomic coordinates |
+| `prediction.npz` | 1000 × 1000 numerical matrix in native ln(O/E), with coordinates and cell type |
+| `manifest.json` | Model, input and reference information for reproducing the prediction |
+
+Choose a new output directory for each run.
+
+The first prediction automatically downloads **two averaged checkpoints**, about
+**161 MB** in total: one shared XChroma model and one DNA-to-accessibility model
+for the selected cell type. Each checkpoint is the parameter average of ten
+source checkpoints, matching the default **xchroma.ai** inference profile.
+Later runs reuse the cache; choosing another cell type downloads only its
+cell-specific model. No manual weight setup is required.
+
+See the [package guide](PACKAGE.md) for offline use, reference-genome intervals,
+measured ATAC inputs, the original ten-output ensemble and calibration details.
+For training and source interfaces, see the [contact-model guide](xtrain/GETTING_STARTED.md),
 [DNA-to-accessibility guide](xatac/README.md) and [metrics library](xbench/).

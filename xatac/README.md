@@ -16,13 +16,6 @@ python -m pip install -r xatac/requirements.txt
 A fresh installation of the xtrain and xatac inference dependencies took about 82 s on
 macOS 26.1 arm64 with Python 3.12.2, excluding model and reference downloads.
 
-To run the tests:
-
-```bash
-python -m pip install pytest
-python -m pytest xatac/tests -q
-```
-
 ## Pretrained ensembles
 
 Download cell-specific xATAC ensembles from the
@@ -264,6 +257,4 @@ all active weights. Optimizer resume supports checkpoints created by this
 
 Files: `sites.py` prepares labels; `windows.py` packs data; `data.py` loads and
 augments; `model.py` defines the CNN; `loss.py` defines the objective; `train.py`
-trains/resumes; `predict.py` exports signal. The tests cover site coordinates,
-filtering, loss reduction, paired augmentation, split separation, and complete
-training/resume/inference on synthetic data.
+trains/resumes; `predict.py` exports signal.

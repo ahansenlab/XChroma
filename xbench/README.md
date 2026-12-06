@@ -10,7 +10,6 @@ See [metrics and examples](metrics/README.md) for input conventions and Python u
 python -m venv .venv-bench
 source .venv-bench/bin/activate
 python -m pip install -r xbench/requirements.txt
-python -m unittest discover -s xbench/tests -v
 ```
 
 Run these commands and the Python examples from the repository root. Python

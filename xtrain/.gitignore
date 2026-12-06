@@ -1,5 +1,3 @@
 __pycache__/
 *.pyc
 logs/
-
-!tests/fixtures/training_io_reference.npz

@@ -41,14 +41,16 @@ jobs:
           PY
       - name: Build and validate distributions
         run: |
-          python -m unittest discover -s tests -p 'test_weight_cache.py' -q
-          python -m unittest discover -s tests -p 'test_gene_reference.py' -q
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
           python - <<'PY'
-          import hashlib, json, zipfile
+          import hashlib, json, subprocess, tarfile, zipfile
           from pathlib import Path
+          tracked = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
+          assert not any('tests' in Path(p).parts for p in tracked), 'Keep tests in the internal checkout'
+          assert not any(part in ('build', 'dist', '__pycache__') or part.endswith('.egg-info')
+                         for p in tracked for part in Path(p).parts), 'Generated files must not be published'
           wheel, = Path('dist').glob('*.whl')
           with zipfile.ZipFile(wheel) as archive:
               manifest = json.loads(archive.read('xtrain/checkpoints/current_model.json'))
@@ -58,6 +60,10 @@ jobs:
               assert archive.read('xchroma/assets/mean_models.json') == Path('xchroma/assets/mean_models.json').read_bytes()
               assert archive.read('xchroma/assets/SHA256SUMS') == Path('xchroma/assets/SHA256SUMS').read_bytes()
               assert not any(p.endswith(('.pt', '.npz', '.npy', '.env')) for p in archive.namelist())
+              assert not any('tests' in Path(p).parts for p in archive.namelist())
+          source, = Path('dist').glob('*.tar.gz')
+          with tarfile.open(source) as archive:
+              assert not any('tests' in Path(p).parts for p in archive.getnames())
           PY
       - name: Smoke-test installed wheel outside the checkout
         run: |

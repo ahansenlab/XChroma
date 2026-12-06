@@ -14,3 +14,12 @@ runs/
 *.az
 results/
 .env
+
+# Keep development checks and build products outside the public repository.
+tests/
+**/tests/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
