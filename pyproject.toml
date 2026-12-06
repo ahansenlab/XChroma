@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "xchroma"
 version = "0.3.0"
 description = "Cell-type-specific 3D genome prediction from DNA and chromatin accessibility"
-readme = "PACKAGE.md"
+readme = "docs/usage.md"
 requires-python = ">=3.10,<3.13"
 license = "MIT"
 license-files = ["LICENSE", "xtrain/licenses/Selene.txt", "xbench/metrics/vendor/pollard/NOTICE.md"]

@@ -9,7 +9,7 @@ XChroma predicts a 1-Mb contact map at 1-kb resolution from DNA sequence and chr
 ## Zero-shot prediction across human cell types
 
 <p align="center">
-  <img src="zero-shot-predictions.png" alt="XChroma training and cell-type-specific DNA-only prediction. The same contact-model weights are reused with cell-specific predicted accessibility. Four MYC examples show ENCODE Hi-C (2026) in the upper-right triangle and XChroma DNA-only predictions in the lower-left at 1-kb resolution." width="960">
+  <img src=".github/assets/zero-shot-predictions.png" alt="XChroma training and cell-type-specific DNA-only prediction. The same contact-model weights are reused with cell-specific predicted accessibility. Four MYC examples show ENCODE Hi-C (2026) in the upper-right triangle and XChroma DNA-only predictions in the lower-left at 1-kb resolution." width="960">
 </p>
 
 These DNA-only examples use cell-specific predicted ATAC-seq with the same frozen XChroma contact model across four human cell types. They show a **1-Mb interval at the MYC locus** at native **1-kb resolution**, with **ENCODE Hi-C (2026)** contacts above the diagonal and **XChroma DNA-only** predictions below it.
@@ -73,7 +73,7 @@ source checkpoints, matching the default **xchroma.ai** inference profile.
 Later runs reuse the cache; choosing another cell type downloads only its
 cell-specific model. No manual weight setup is required.
 
-See the [package guide](PACKAGE.md) for offline use, reference-genome intervals,
+See the [package guide](docs/usage.md) for offline use, reference-genome intervals,
 measured ATAC inputs, the original ten-output ensemble and calibration details.
 For training and source interfaces, see the [contact-model guide](xtrain/GETTING_STARTED.md),
 [DNA-to-accessibility guide](xatac/README.md) and [metrics library](xbench/).
