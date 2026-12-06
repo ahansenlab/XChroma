@@ -1,63 +1,91 @@
 # XChroma
 
-XChroma predicts cell-type-specific 3D genome contacts at 1-kb resolution from
-DNA and chromatin accessibility. DNA-only prediction first uses a cell-specific
-xATAC model to supply the accessibility input.
+Predict a cell-type-specific 3D genome from DNA. The command downloads the
+required weights automatically on its first run and reuses the verified cache
+on later runs. Computation runs on your own CPU or NVIDIA GPU.
 
-This package runs on your own computer or GPU server. It does not send DNA to
-xchroma.ai. Model checkpoints are downloaded separately from the official
-[GitHub Releases](https://github.com/ahansenlab/XChroma/releases).
+## Install and predict
 
-## Install
-
-Python 3.10–3.12 is supported. For GPU use, install the PyTorch build appropriate
-for your CUDA platform before installing XChroma.
+Use Linux or macOS with Python 3.10–3.12. For GPU inference, install the PyTorch build for your CUDA
+platform first.
 
 ```bash
-python -m pip install xchroma
-xchroma --version
-xchroma --help
+python -m pip install --upgrade xchroma
+xchroma predict --fasta sequence.fa --cell-type GM12878 --out result
 ```
 
-For data preparation or scoring, optional dependencies can be installed with
-`python -m pip install 'xchroma[prepare]'` or `python -m pip install 'xchroma[metrics]'`.
-To install from a source checkout instead, run `python -m pip install .` in the repository root.
+`sequence.fa` contains one **1,048,576-base** DNA sequence (FASTA or plain text,
+A/C/G/T/N). The model predicts the central **1,000,000 bp** at **1-kb resolution**.
+No reference genome or experimental ATAC file is needed for this input mode.
 
-## Predict a 3D genome map
+The first run downloads about **161 MB**: one shared 3D-genome checkpoint
+(15 MB) and one checkpoint for the selected cell type (146 MB). Each is the
+parameter average of its ten source checkpoints, so prediction requires one
+forward pass through each model. Other cell types are not downloaded.
 
-Download the ten contact-model checkpoints from the official release and verify
-them before prediction:
+Outputs include `result/map.png`, `result/prediction.npz` and a provenance
+manifest. The numerical matrix is in native **ln(O/E)** space; the PNG uses the
+orange YlOrRd palette with display-only P1–P99 limits.
+
+Available cell types are **GM12878, HCT116, HepG2, K562 and THP-1**. Names are
+case-insensitive; `THP1` is accepted. The command selects CUDA when available,
+otherwise CPU; use `--device cuda` or `--device cpu` to choose explicitly.
+
+## Cache weights ahead of time
 
 ```bash
-xchroma weights --weights-dir weights
-xchroma predict \
-  --genome-fa /path/to/hg38.fa \
-  --atac-dir /path/to/cell_atac \
-  --assembly hg38 \
-  --region chr8:127000000-128000000 \
-  --weights-dir weights \
-  --device cuda \
-  --out outputs/MYC.dna-atac
+xchroma download --cell-type GM12878
+xchroma predict --fasta sequence.fa --cell-type GM12878 --out result --offline
 ```
 
-The output is a 1,000 × 1,000 matrix in `prediction.npz`, with a provenance
-manifest. Replace `--device cuda` with `--device cpu --threads 8` to use a CPU.
-Input coordinates are 0-based and half-open; an interval spans exactly 1 Mb.
+Weights are size- and SHA256-checked, downloaded atomically, and cached under
+`~/.cache/xchroma`. Set `XCHROMA_CACHE_DIR` or pass `--cache-dir` to use another
+location. `--offline` requires all requested weights to be present and valid.
+`xchroma download` without a cell type fetches only the shared 3D-genome model.
 
-For DNA-only inference, `xchroma atac` runs the existing cell-specific xATAC
-predictor. Pass its normalized NPZ to `xchroma predict --atac-npz` as described
-in the [DNA-only guide](https://github.com/ahansenlab/XChroma#predict-a-contact-map-from-dna-only).
-Cell-specific checkpoints and their registered calibration are required.
+## Use a reference genome interval
 
-## Existing interfaces
+```bash
+xchroma predict --genome-fa /path/to/hg38.fa --assembly hg38 \
+  --region chr8:127000000-128000000 --cell-type GM12878 --out result
+```
+
+The indexed FASTA must include the full 1,048,576-base context centered on the
+requested 1-Mb interval. Coordinates are 0-based and half-open.
+
+For measured accessibility, supply `--atac-dir` instead of `--cell-type`, or
+supply an already normalized predicted accessibility NPZ with `--atac-npz`.
+These input formats remain documented in the
+[inference guide](https://github.com/ahansenlab/XChroma/blob/main/xtrain/GETTING_STARTED.md).
+
+## Averaged weights and the original ensemble
+
+The default `--profile mean` uses the same ten-checkpoint parameter averages
+validated for the XChroma website. This is distinct from averaging ten predicted
+maps. To run the original output ensemble, choose `--profile ensemble`; it
+automatically downloads the original ten contact checkpoints and the ten
+accessibility checkpoints for the selected cell type.
+
+```bash
+xchroma predict --fasta sequence.fa --cell-type GM12878 \
+  --profile ensemble --out result_ensemble
+```
+
+Both profiles retain the original architectures, input processing and
+normalization. The four human benchmark cells use their registered training
+calibrations. THP-1 uses the registered PPIF wild-type calibration, fixed across
+sequence edits; this calibration has not been established as genome-wide.
+
+## Existing source interfaces
 
 The package retains `python -m xtrain.predict`, `python -m xatac.predict`,
-`python -m xtrain.checkpoints.verify` and the `xbench.metrics` modules. The
-`xchroma` command is a thin dispatcher to those same implementations. It does
-not change the published ten-checkpoint ensemble to the website's fast profile.
+`python -m xtrain.checkpoints.verify` and `xbench.metrics`. Their scientific
+implementations are unchanged. The `xchroma atac` and `xchroma weights` commands
+also retain their original arguments. Training workflows remain documented for
+source checkouts in the repository.
 
-Training workflows remain documented for source checkouts in the
-[repository](https://github.com/ahansenlab/XChroma); this package's command-line
-entry points cover inference and weight verification.
+Optional dependencies: `python -m pip install 'xchroma[prepare]'` for ATAC data
+preparation, or `python -m pip install 'xchroma[metrics]'` for benchmark metrics.
+To install a source checkout, run `python -m pip install .` in its root.
 
-Source code and license: [ahansenlab/XChroma](https://github.com/ahansenlab/XChroma).
+Source and license: [ahansenlab/XChroma](https://github.com/ahansenlab/XChroma).

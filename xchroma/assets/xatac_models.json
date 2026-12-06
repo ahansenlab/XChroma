@@ -1,0 +1,1126 @@
+{
+  "schema_version": 1,
+  "model_family": "xATAC",
+  "release_tag": "xatac-avg10-20261102",
+  "repository": "ahansenlab/XChroma",
+  "software_commit": "64368ad05f47d975a2f1ef3d9b15ea9194fd09ff",
+  "checkpoint_count": 120,
+  "checkpoint_bytes": 17527374240,
+  "native_context_bp": 1048576,
+  "output_units": "Linear insertion-site target signal after inverse model scaling",
+  "ensemble_rule": "Arithmetic mean of ten independently inverse-scaled per-base signals, in the listed order, with weight 0.1 each.",
+  "contact_input_formula": "log1p(signal * xchroma_scale) / gp99",
+  "calibration_scope": "Use the matching assembly and calibration. Perturbation WT/locus-specific scalars are not genome-wide calibration constants.",
+  "checkpoint_configuration": "The xatac.predict CLI reads each checkpoint config.model, including its track_mean; no external model config override is required.",
+  "files": [
+    {
+      "filename": "XChroma_xATAC_gm12878_step41000.pt",
+      "step": 41000,
+      "bytes": 146061372,
+      "sha256": "fba57680f89e4db131d64cef5470a9325356aea0cd6e2e4569c5dfc7199e25b0"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step42000.pt",
+      "step": 42000,
+      "bytes": 146061372,
+      "sha256": "3b798dec22e1df3d0f46b6a09a91e94e2fabaf43694246b36ddbb0686001c7fd"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step43000.pt",
+      "step": 43000,
+      "bytes": 146061372,
+      "sha256": "75d57a46491c158da5f090a826cf48c2f05f3fdae74ffa854cad12f4127a01f5"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step44000.pt",
+      "step": 44000,
+      "bytes": 146061372,
+      "sha256": "11b978005afba11e2a15cc1dbf2907afbc322d6bcc57979e96cc289780eb50b9"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step45000.pt",
+      "step": 45000,
+      "bytes": 146061372,
+      "sha256": "4f0de1762a3b811f2952eeafd9e4b2fdb3aaa50686b37f2b8e1203478eda34fe"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step46000.pt",
+      "step": 46000,
+      "bytes": 146061372,
+      "sha256": "6c67009a0ad1d9eb68d8b6ead016c5989e58d0d2473cc3da29775159f8ec335e"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step47000.pt",
+      "step": 47000,
+      "bytes": 146061372,
+      "sha256": "e57939788c06c71a118deb2643e407bb2ec92a66ad6973b79ac0f14b8fdd0023"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step48000.pt",
+      "step": 48000,
+      "bytes": 146061372,
+      "sha256": "f08f4334f4dc3886f9afd6fb903360240e0f0f4c84c8d1608d587e995f98ceff"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step49000.pt",
+      "step": 49000,
+      "bytes": 146061372,
+      "sha256": "707f99b6337fbb3c55489a23d4e190b59016826d427126fd23ef28cafc2c3c47"
+    },
+    {
+      "filename": "XChroma_xATAC_gm12878_step50000.pt",
+      "step": 50000,
+      "bytes": 146061372,
+      "sha256": "c37c489176ae5339973755856af4e8927868edb5110628cd1547bed6867b277d"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step41000.pt",
+      "step": 41000,
+      "bytes": 146061180,
+      "sha256": "70072c7b9d5d950dc9d8f6734d2d2ab2a7512a9a286657bbc9378334ae44fd8f"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step42000.pt",
+      "step": 42000,
+      "bytes": 146061180,
+      "sha256": "0ba7802463af024e50d2480ad4ff6202f6fce0dd43f3cee2c355b01156d475ca"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step43000.pt",
+      "step": 43000,
+      "bytes": 146061180,
+      "sha256": "c4c17605a732a385b80d9bcb0d833d2f14fdb6ab70a755a5e2a819b6d33b24a4"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step44000.pt",
+      "step": 44000,
+      "bytes": 146061180,
+      "sha256": "a5171ddef71b82e59d3d67676f335e67b643139bf2716c480c30669cca78dbfd"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step45000.pt",
+      "step": 45000,
+      "bytes": 146061180,
+      "sha256": "de59c82c06a99fbbb6e17a870eee50f4553ba67adfb391a93c92ba12c68a03bc"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step46000.pt",
+      "step": 46000,
+      "bytes": 146061180,
+      "sha256": "b4264777d332ae38eef82f828389e47d77c5c4e794b9ff81d9c0d532a756e7d3"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step47000.pt",
+      "step": 47000,
+      "bytes": 146061180,
+      "sha256": "7f74da0ed8569ff300fdc1e25a33fdbae606cdc0e0cada12252f628ffc132cc7"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step48000.pt",
+      "step": 48000,
+      "bytes": 146061180,
+      "sha256": "85316ff5dd78afcea77a496a3f8d9d9f7677a1bdfb844b172791d434beffca48"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step49000.pt",
+      "step": 49000,
+      "bytes": 146061180,
+      "sha256": "7f59b39ce2e7e99d55c40c538ae3c2b5106f3ba8c552665dd137499b6c1ce0d7"
+    },
+    {
+      "filename": "XChroma_xATAC_hct116_step50000.pt",
+      "step": 50000,
+      "bytes": 146061180,
+      "sha256": "2e24570c27cf580f9845375892df6969a50a34d31b0cbb9f3c9ad097bff13439"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step41000.pt",
+      "step": 41000,
+      "bytes": 146061308,
+      "sha256": "3e2620e8d65a7d17ccdd803fdc0cec85526cd8d395aa9c045cb4720bcd636978"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step42000.pt",
+      "step": 42000,
+      "bytes": 146061308,
+      "sha256": "0f52ba750144ea2ab3383eba5b42a1d58dcc0e4debe3178e32f068621aaecc2c"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step43000.pt",
+      "step": 43000,
+      "bytes": 146061308,
+      "sha256": "1779b36fe3ad8b1c1d46feea4cedc0a791dcddccdba86ff08b9725f1856bcd64"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step44000.pt",
+      "step": 44000,
+      "bytes": 146061308,
+      "sha256": "aaf12c4161d2d335ffe20874f0014cce1fb0a861c17933dda4bed8c7d8d65edd"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step45000.pt",
+      "step": 45000,
+      "bytes": 146061308,
+      "sha256": "74f9975d8182151cd3877f21a525c6ab138b2e3799b7eb6cccbe4c74f65618bc"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step46000.pt",
+      "step": 46000,
+      "bytes": 146061308,
+      "sha256": "4c3b93e8c73cf62ef715c57fcbc8470ea31179ce7ca4b2e3b443613f43c91c11"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step47000.pt",
+      "step": 47000,
+      "bytes": 146061308,
+      "sha256": "a0474b6b51540607e5d45f9a59960d445eda8d2bc1c33c2ebab263f587e71bf0"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step48000.pt",
+      "step": 48000,
+      "bytes": 146061308,
+      "sha256": "549c75570ba4779c715a6d49b0859f7f9082fc0f2b66828fa51e1526c05c02cc"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step49000.pt",
+      "step": 49000,
+      "bytes": 146061308,
+      "sha256": "582e66dd948efadc4a2034fe894ff28bb8d5f663404ee250a12ca877c6d49bc5"
+    },
+    {
+      "filename": "XChroma_xATAC_hepg2_step50000.pt",
+      "step": 50000,
+      "bytes": 146061308,
+      "sha256": "89219bde5b15278cc482c08747bf11416f83fd099e727afc9d0b5e21294c3275"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step41000.pt",
+      "step": 41000,
+      "bytes": 146061244,
+      "sha256": "9f1dddb8af0743f5d7879624d8359fe4d5f74c8cc1352364b8b745cc90f3655c"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step42000.pt",
+      "step": 42000,
+      "bytes": 146061244,
+      "sha256": "b3126d1a703b9eec47708ea20a69be871932dbd737b1423690c3faaef3b4fdf3"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step43000.pt",
+      "step": 43000,
+      "bytes": 146061244,
+      "sha256": "0e829d05619bdc871b34bddc68468129c5ce1dd87882be404ed8abd8a638bcd3"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step44000.pt",
+      "step": 44000,
+      "bytes": 146061244,
+      "sha256": "faeb4787352ecf2a24e9b3ce51e7fd0f3013a971805c05588bc849edea3204be"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step45000.pt",
+      "step": 45000,
+      "bytes": 146061244,
+      "sha256": "4facf89005685394ea3d4b9b9623153946f3ad9f034ebb3b7e8f2253b21c22b3"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step46000.pt",
+      "step": 46000,
+      "bytes": 146061244,
+      "sha256": "b8642adc1725c0ac50257a7565f534d62838320995f8189212be27f8027e9214"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step47000.pt",
+      "step": 47000,
+      "bytes": 146061244,
+      "sha256": "b2fedb91943d217076aa2d95a703b6d09068cd096e470b93c2777a2b6a73aa01"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step48000.pt",
+      "step": 48000,
+      "bytes": 146061244,
+      "sha256": "b13da30923dbaac92893b157341ec1df1ffec39a21f142e24ccd1c78936ee6fe"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step49000.pt",
+      "step": 49000,
+      "bytes": 146061244,
+      "sha256": "a929de3be9e551aeb202bfac0e9273c9a8ca3b6af6a8f05f2e6ecda7e1fb5b36"
+    },
+    {
+      "filename": "XChroma_xATAC_k562_step50000.pt",
+      "step": 50000,
+      "bytes": 146061244,
+      "sha256": "b1367f44f6099562a1fb5d568442c75a9efd1c08709b8f347b99672f324cb3fe"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step41000.pt",
+      "step": 41000,
+      "bytes": 146061052,
+      "sha256": "19e0fc55049585173ac7832e34f3b3109a5673851d7a44393b8dffbbd6e411da"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step42000.pt",
+      "step": 42000,
+      "bytes": 146061052,
+      "sha256": "4197aa342ca7043037e30b0017872aba00fd4572cbb48bc4cad5243c6132b67f"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step43000.pt",
+      "step": 43000,
+      "bytes": 146061052,
+      "sha256": "d811893d767d8183841acd6244964a19e96fbcf9f74cedaeb895139067a276e1"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step44000.pt",
+      "step": 44000,
+      "bytes": 146061052,
+      "sha256": "170f32cdb257fec87e4faa60f98dc8a7e71869279285b8a41a5ded3547d1e567"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step45000.pt",
+      "step": 45000,
+      "bytes": 146061052,
+      "sha256": "3d29cbf20a73a1635db86a66c999095e7fec3f5515355e118ac9f4aa32e2689a"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step46000.pt",
+      "step": 46000,
+      "bytes": 146061052,
+      "sha256": "831415cf99aa36bab2dab8db4564f1ce2bd1bcab04baecbea291ef9676642a76"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step47000.pt",
+      "step": 47000,
+      "bytes": 146061052,
+      "sha256": "96c777b1a0543cd280ef9c3b4626c64466aba3241bf783c0905436d61eb71402"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step48000.pt",
+      "step": 48000,
+      "bytes": 146061052,
+      "sha256": "59b82ffb9a04149e3dfe34f7bb484a0d3b8e8d0ca32fa949fb06b66f070ffb8f"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step49000.pt",
+      "step": 49000,
+      "bytes": 146061052,
+      "sha256": "ed2a2a996ac1991732598c2513a91d26df903828314f944db380c8cd4c8cecf8"
+    },
+    {
+      "filename": "XChroma_xATAC_hap1_step50000.pt",
+      "step": 50000,
+      "bytes": 146061052,
+      "sha256": "07c9be40cdb4710deb242ef753aeb34339235f152639922f14914b051f1eb7c7"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step41000.pt",
+      "step": 41000,
+      "bytes": 146061244,
+      "sha256": "038900fe307c95510f9a029072679f4295341b5d0246eef78386ed981b3e1952"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step42000.pt",
+      "step": 42000,
+      "bytes": 146061244,
+      "sha256": "daccc387b6870d9ca6a3a988f06514d8e41b5d72476f031cc17722e66b8db3fb"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step43000.pt",
+      "step": 43000,
+      "bytes": 146061244,
+      "sha256": "f0bcbe21830238d2c70258ed3efc844f8c323087f1133dd1d3f719f7fa51662b"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step44000.pt",
+      "step": 44000,
+      "bytes": 146061244,
+      "sha256": "3d1fec33b27480dc9d576a49c1747cd1abc69c13b56a0e7d3cd1597b2a096263"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step45000.pt",
+      "step": 45000,
+      "bytes": 146061244,
+      "sha256": "b5d0599dfec606326b66aa831297eb5a9b722e5cb90ca5f6092d97ec6f192361"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step46000.pt",
+      "step": 46000,
+      "bytes": 146061244,
+      "sha256": "ecf3d698417afac1e92d08722f6b185355339cd90b261121dc91b64ae044ad0c"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step47000.pt",
+      "step": 47000,
+      "bytes": 146061244,
+      "sha256": "055b207be156cc9f2c009e333ffd924106e2a53fa110300fddcd9c6a5358bb54"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step48000.pt",
+      "step": 48000,
+      "bytes": 146061244,
+      "sha256": "84d0a7383bf5347b4cf7750596f39e7a02475f1bcf17ad48847aa5a53600504f"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step49000.pt",
+      "step": 49000,
+      "bytes": 146061244,
+      "sha256": "0eacbca3e95257075580a46bdea12d51f307b9cbf3e09dcefc7eb99627bc6e2e"
+    },
+    {
+      "filename": "XChroma_xATAC_mesc_step50000.pt",
+      "step": 50000,
+      "bytes": 146061244,
+      "sha256": "25043bfa73eb08e544ae29f068484acccbb7ea08972dfa2cffb8e5e549d74e6e"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step41000.pt",
+      "step": 41000,
+      "bytes": 146061884,
+      "sha256": "23795b545969e359164c880dcbd55547ee1c46102e04617bf0e419555a8e9d59"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step42000.pt",
+      "step": 42000,
+      "bytes": 146061884,
+      "sha256": "2dcf302065e50880080c625da12a16c763dc1a6a00fd1bb9b5651d5829b1091d"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step43000.pt",
+      "step": 43000,
+      "bytes": 146061884,
+      "sha256": "1e1ad5cb7ee6f528201e8e40a53a945efaeb79d50a9f9b5caec0856e63da3d2b"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step44000.pt",
+      "step": 44000,
+      "bytes": 146061884,
+      "sha256": "992b6782f4de2f46fd62051bf87250c8d51df06f5f776e4192a0f1a89925af21"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step45000.pt",
+      "step": 45000,
+      "bytes": 146061884,
+      "sha256": "a96b89b7a8c7d4b1dfaf44d21a991b66b8ebbde7f977a71c592d04b1efca531e"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step46000.pt",
+      "step": 46000,
+      "bytes": 146061884,
+      "sha256": "9ed698397627f6c4bd507402ec5f16e95efc36b3cc9fd69f728386653401d4f5"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step47000.pt",
+      "step": 47000,
+      "bytes": 146061884,
+      "sha256": "74174e141879391af447bcaaa719f3b0834ad93b821e92830717c0010406a279"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step48000.pt",
+      "step": 48000,
+      "bytes": 146061884,
+      "sha256": "6cbeda49bfac08eff6ad8acafcd6d69862cc9c29044e994f4f902698ba002147"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step49000.pt",
+      "step": 49000,
+      "bytes": 146061884,
+      "sha256": "d1f9bdaa27815384545c76f0f4510cc90e50c6f77ecf4c89abdbbd9cd0571986"
+    },
+    {
+      "filename": "XChroma_xATAC_mdp_step50000.pt",
+      "step": 50000,
+      "bytes": 146061884,
+      "sha256": "6f0a8b3b8774b46f9a84839cc4641bdc229b17417c3870284752448cb0f04a7a"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step41000.pt",
+      "step": 41000,
+      "bytes": 146061884,
+      "sha256": "d5f27cea874a0370247d209d3187bf613d49084f2a43106971887b3fd826a147"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step42000.pt",
+      "step": 42000,
+      "bytes": 146061884,
+      "sha256": "c10712ab5dc74af883c4a04db1915b85d58e7cab11967907c5eeee53b286661e"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step43000.pt",
+      "step": 43000,
+      "bytes": 146061884,
+      "sha256": "dfbd3049241b34cd349159513fde8532e0041b4442f6656df87083fb0ee7c750"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step44000.pt",
+      "step": 44000,
+      "bytes": 146061884,
+      "sha256": "a1b1dc6d4995965ef29d961e4033b3511320306d28a851f8e9b3d4bc9a07c68f"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step45000.pt",
+      "step": 45000,
+      "bytes": 146061884,
+      "sha256": "479f075349d4d5b74a467f883c6cd777232549b8eb60459d4f2b2a5f8abf2467"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step46000.pt",
+      "step": 46000,
+      "bytes": 146061884,
+      "sha256": "4163810c8b13d183a7f2037d2033f6712e97332f0c71108e9d02eab3d7a2202e"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step47000.pt",
+      "step": 47000,
+      "bytes": 146061884,
+      "sha256": "8f6c764844e6939c9f50165ef276a229016dd8202f2e48c6e4fc7a57d6e11e36"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step48000.pt",
+      "step": 48000,
+      "bytes": 146061884,
+      "sha256": "47975623a3a562125e76961eb5f25bcdbeee998fa047085b8572806ae139d326"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step49000.pt",
+      "step": 49000,
+      "bytes": 146061884,
+      "sha256": "55f2152aeecc626b790eae907a20bf6c67874ceff891ecb941a0f7f5743ab6a5"
+    },
+    {
+      "filename": "XChroma_xATAC_cdp_step50000.pt",
+      "step": 50000,
+      "bytes": 146061884,
+      "sha256": "e9398d38ff254e0de995e724e94ad6185d752193cb41a4c54144ca413aefece2"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step41000.pt",
+      "step": 41000,
+      "bytes": 146061820,
+      "sha256": "35d5b3880db6b4f82672650a540d11f8f9d915f49d5105c4e08854118af0468d"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step42000.pt",
+      "step": 42000,
+      "bytes": 146061820,
+      "sha256": "a92b1cd67ab2bd34946f75bd3511e46ce4f5496f0bc23d513075b3f7fa38f7b8"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step43000.pt",
+      "step": 43000,
+      "bytes": 146061820,
+      "sha256": "0b7dd8d36b19d7d6edfc37e302626d096e62955905c98db7567699ecf9e01463"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step44000.pt",
+      "step": 44000,
+      "bytes": 146061820,
+      "sha256": "7ec28ea50d76d4cfaa558b4b2a0486428abdd5b174e4dd0a5d1548181360358c"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step45000.pt",
+      "step": 45000,
+      "bytes": 146061820,
+      "sha256": "fc46dcac037899ad94283f8278d9b35cc15b2beb0fe01042be43fcebf57c5f1d"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step46000.pt",
+      "step": 46000,
+      "bytes": 146061820,
+      "sha256": "8efd4fc1c0da9dfbee030d8504896c283173001325da7f7b78e1dadc35ac3771"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step47000.pt",
+      "step": 47000,
+      "bytes": 146061820,
+      "sha256": "e191b77c3c8b82ac24a9478b42cb1c691268c3a70c430f183bb86b78eb80cba5"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step48000.pt",
+      "step": 48000,
+      "bytes": 146061820,
+      "sha256": "9d4875a4602fb729547299f2c4224088160a7a0103b0110bb430edaea2cfe981"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step49000.pt",
+      "step": 49000,
+      "bytes": 146061820,
+      "sha256": "41ebac32f860a47360c256e4016901d00394a15947f03113abbfa79a7ed0f90f"
+    },
+    {
+      "filename": "XChroma_xATAC_precdc1_step50000.pt",
+      "step": 50000,
+      "bytes": 146061820,
+      "sha256": "a9776d1acff9e6c118c96263a43dcd68f248faffa54c5954f2c1fb282d78279a"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step41000.pt",
+      "step": 41000,
+      "bytes": 146061884,
+      "sha256": "4b8509448183f811b1a2835be150387586db61c0b9a8ea65d09452033ced0de8"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step42000.pt",
+      "step": 42000,
+      "bytes": 146061884,
+      "sha256": "43156c408217c6a6a66ed47ea9bb343ebe89003dc6044fc89bc51adef21e8ed4"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step43000.pt",
+      "step": 43000,
+      "bytes": 146061884,
+      "sha256": "1236e201e9fac8b4f1fc0535602dc2b19693901a1b208ba1d071ddc059345830"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step44000.pt",
+      "step": 44000,
+      "bytes": 146061884,
+      "sha256": "c093cfe87d839e922b15a204a263bab0443b8339eb13585c8b03d678236c8af1"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step45000.pt",
+      "step": 45000,
+      "bytes": 146061884,
+      "sha256": "29f7c55d2911a5486779f4e7c140f27de51e3021c6f612e1060a876e170668e7"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step46000.pt",
+      "step": 46000,
+      "bytes": 146061884,
+      "sha256": "0a90969d1aa0bc587eca368ef4cc9155cbf2c8a54abe56b092508bcb8393a805"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step47000.pt",
+      "step": 47000,
+      "bytes": 146061884,
+      "sha256": "e23f2f78249d095e2567e843daa2b327987055db0ff02c7dbbce5cabea1f3f54"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step48000.pt",
+      "step": 48000,
+      "bytes": 146061884,
+      "sha256": "642e0179727c039234c3debd0e250728d9cda4aff02eb5c52bc845fd66cbc699"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step49000.pt",
+      "step": 49000,
+      "bytes": 146061884,
+      "sha256": "0a449e8e7b01ed46048c20fcbc6080f1476a1698e79c4b25c59ed7ef35ea63c5"
+    },
+    {
+      "filename": "XChroma_xATAC_cdc1_step50000.pt",
+      "step": 50000,
+      "bytes": 146061884,
+      "sha256": "91032f17e52553d0376be15a611915f8fff2af49deffdd57c926fc7c3cb13e23"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49100.pt",
+      "step": 49100,
+      "bytes": 146061628,
+      "sha256": "47f7b4c7aa4e2cbba26a1025486b97c7c1842ba200dddcd7890dc5601d81a96b"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49200.pt",
+      "step": 49200,
+      "bytes": 146061628,
+      "sha256": "0207d9325a5d20424f9d38ff1ea1df4dd195423ab72fb3688afee18b7a27d713"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49300.pt",
+      "step": 49300,
+      "bytes": 146061628,
+      "sha256": "5927bbd85057136e2354b3020acc222543a4435cbaacde6f69692946fe8d1f37"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49400.pt",
+      "step": 49400,
+      "bytes": 146061628,
+      "sha256": "7328bb851488f0c602cc6086e02b970a7bfd013d164f63ff949b51e091962f40"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49500.pt",
+      "step": 49500,
+      "bytes": 146061628,
+      "sha256": "1508f36d66c571204ece61581d24b9a37f7592bbe6d7977b0eef758c2b0179a7"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49600.pt",
+      "step": 49600,
+      "bytes": 146061628,
+      "sha256": "d70e648446155a37fe1a0c1f424fa383a667d4abe6650b6194ed4c5e03ecc3cb"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49700.pt",
+      "step": 49700,
+      "bytes": 146061628,
+      "sha256": "6eb340475ee0bf8e8fa476acfa15b7af47cf8d8931490a6e187c378c80083e21"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49800.pt",
+      "step": 49800,
+      "bytes": 146061628,
+      "sha256": "9e0e87cd26385af7d141ca748b4e43795164d29be947e00e4aadfa184037b443"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step49900.pt",
+      "step": 49900,
+      "bytes": 146061628,
+      "sha256": "2bfe771088b3ea29b995e9f742f97a8384c06181ce91427527f3e1a85da838f5"
+    },
+    {
+      "filename": "XChroma_xATAC_thp1_step50000.pt",
+      "step": 50000,
+      "bytes": 146061628,
+      "sha256": "a99fa95e5b971d4e0516304d7398aad82dd2ac870649327ab0a87312f8b0f96b"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step41000.pt",
+      "step": 41000,
+      "bytes": 146060924,
+      "sha256": "ba708657d6b9f91cf77863880af374e128018db082d76576e75519ebcd017b52"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step42000.pt",
+      "step": 42000,
+      "bytes": 146060924,
+      "sha256": "bf827a95df2e39dd0fd08637f828c50199528405e20deba7c5d7a85bd4cf85ab"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step43000.pt",
+      "step": 43000,
+      "bytes": 146060924,
+      "sha256": "79b1e8476c179d4e5a04af17f57095a6a1e6e914d5fb20d6161426c5715ca221"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step44000.pt",
+      "step": 44000,
+      "bytes": 146060924,
+      "sha256": "34a35b867e09670b9ad46e9f6f5cdd9a0f8a6e9ecd9de764d8edd5b48ea5d693"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step45000.pt",
+      "step": 45000,
+      "bytes": 146060924,
+      "sha256": "d58b5d05749477de336f88e8f4d2b8af955a0588573ce225bc96abd32a43c0b4"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step46000.pt",
+      "step": 46000,
+      "bytes": 146060924,
+      "sha256": "84d09305e1bdf02c5dc564a6da6e18777317c428af9b7686adac65f4fdbafad8"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step47000.pt",
+      "step": 47000,
+      "bytes": 146060924,
+      "sha256": "eae358ab050014f9eb3a6b4c1444b94533df1df1bd21f15aa593bb68aefeea80"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step48000.pt",
+      "step": 48000,
+      "bytes": 146060924,
+      "sha256": "3d870ca5370c5a3b0687af0d8dd1f8e509828904647f2f60751e8ea5686a9b69"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step49000.pt",
+      "step": 49000,
+      "bytes": 146060924,
+      "sha256": "8772ce7a0364bb9e80e19ea791bda85bce5bd0947245cc17efc51ec580dbe0da"
+    },
+    {
+      "filename": "XChroma_xATAC_d2pgclc_step50000.pt",
+      "step": 50000,
+      "bytes": 146060924,
+      "sha256": "a3025124dd150843fa94b3588caabc960944dbcf59a624441f896fb6b1360446"
+    }
+  ],
+  "ensembles": [
+    {
+      "id": "gm12878_avg10",
+      "cell_type": "GM12878",
+      "members": [
+        "XChroma_xATAC_gm12878_step41000.pt",
+        "XChroma_xATAC_gm12878_step42000.pt",
+        "XChroma_xATAC_gm12878_step43000.pt",
+        "XChroma_xATAC_gm12878_step44000.pt",
+        "XChroma_xATAC_gm12878_step45000.pt",
+        "XChroma_xATAC_gm12878_step46000.pt",
+        "XChroma_xATAC_gm12878_step47000.pt",
+        "XChroma_xATAC_gm12878_step48000.pt",
+        "XChroma_xATAC_gm12878_step49000.pt",
+        "XChroma_xATAC_gm12878_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "21ad99c12c8e488b3dc4da1ff7e59bbf645ac605995bd9d019cbe2a29f99ccaf"
+    },
+    {
+      "id": "hct116_avg10",
+      "cell_type": "HCT116",
+      "members": [
+        "XChroma_xATAC_hct116_step41000.pt",
+        "XChroma_xATAC_hct116_step42000.pt",
+        "XChroma_xATAC_hct116_step43000.pt",
+        "XChroma_xATAC_hct116_step44000.pt",
+        "XChroma_xATAC_hct116_step45000.pt",
+        "XChroma_xATAC_hct116_step46000.pt",
+        "XChroma_xATAC_hct116_step47000.pt",
+        "XChroma_xATAC_hct116_step48000.pt",
+        "XChroma_xATAC_hct116_step49000.pt",
+        "XChroma_xATAC_hct116_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "06ede5343bd7b513c04015fb90a17a3bf6131739f2ca16689a36403e06e31355"
+    },
+    {
+      "id": "hepg2_avg10",
+      "cell_type": "HepG2",
+      "members": [
+        "XChroma_xATAC_hepg2_step41000.pt",
+        "XChroma_xATAC_hepg2_step42000.pt",
+        "XChroma_xATAC_hepg2_step43000.pt",
+        "XChroma_xATAC_hepg2_step44000.pt",
+        "XChroma_xATAC_hepg2_step45000.pt",
+        "XChroma_xATAC_hepg2_step46000.pt",
+        "XChroma_xATAC_hepg2_step47000.pt",
+        "XChroma_xATAC_hepg2_step48000.pt",
+        "XChroma_xATAC_hepg2_step49000.pt",
+        "XChroma_xATAC_hepg2_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "13d7c494201e349c4d2180a0fc07000a16110887f1d7c0fffae35d0f657e5a98"
+    },
+    {
+      "id": "k562_avg10",
+      "cell_type": "K562",
+      "members": [
+        "XChroma_xATAC_k562_step41000.pt",
+        "XChroma_xATAC_k562_step42000.pt",
+        "XChroma_xATAC_k562_step43000.pt",
+        "XChroma_xATAC_k562_step44000.pt",
+        "XChroma_xATAC_k562_step45000.pt",
+        "XChroma_xATAC_k562_step46000.pt",
+        "XChroma_xATAC_k562_step47000.pt",
+        "XChroma_xATAC_k562_step48000.pt",
+        "XChroma_xATAC_k562_step49000.pt",
+        "XChroma_xATAC_k562_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "b8e4214d601b9b2d2425b5a4e9585614a86eedb14b289ce0713c7688e55cb2c2"
+    },
+    {
+      "id": "hap1_avg10",
+      "cell_type": "HAP1",
+      "members": [
+        "XChroma_xATAC_hap1_step41000.pt",
+        "XChroma_xATAC_hap1_step42000.pt",
+        "XChroma_xATAC_hap1_step43000.pt",
+        "XChroma_xATAC_hap1_step44000.pt",
+        "XChroma_xATAC_hap1_step45000.pt",
+        "XChroma_xATAC_hap1_step46000.pt",
+        "XChroma_xATAC_hap1_step47000.pt",
+        "XChroma_xATAC_hap1_step48000.pt",
+        "XChroma_xATAC_hap1_step49000.pt",
+        "XChroma_xATAC_hap1_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "c76e334c8f7f1cc3dd56264e0e639f972e8fa5860fd116b484c4b99e432634bc"
+    },
+    {
+      "id": "mesc_avg10",
+      "cell_type": "mESC",
+      "members": [
+        "XChroma_xATAC_mesc_step41000.pt",
+        "XChroma_xATAC_mesc_step42000.pt",
+        "XChroma_xATAC_mesc_step43000.pt",
+        "XChroma_xATAC_mesc_step44000.pt",
+        "XChroma_xATAC_mesc_step45000.pt",
+        "XChroma_xATAC_mesc_step46000.pt",
+        "XChroma_xATAC_mesc_step47000.pt",
+        "XChroma_xATAC_mesc_step48000.pt",
+        "XChroma_xATAC_mesc_step49000.pt",
+        "XChroma_xATAC_mesc_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "b1501329414005fae656f8e5906e234fe8185ae1705fae9749acb9735cfb6a8f"
+    },
+    {
+      "id": "mdp_avg10",
+      "cell_type": "MDP",
+      "members": [
+        "XChroma_xATAC_mdp_step41000.pt",
+        "XChroma_xATAC_mdp_step42000.pt",
+        "XChroma_xATAC_mdp_step43000.pt",
+        "XChroma_xATAC_mdp_step44000.pt",
+        "XChroma_xATAC_mdp_step45000.pt",
+        "XChroma_xATAC_mdp_step46000.pt",
+        "XChroma_xATAC_mdp_step47000.pt",
+        "XChroma_xATAC_mdp_step48000.pt",
+        "XChroma_xATAC_mdp_step49000.pt",
+        "XChroma_xATAC_mdp_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "37360f50305c01170c9176ae55b88979a67ecdcdd1b13ade1dd8fbd10f0032e2"
+    },
+    {
+      "id": "cdp_avg10",
+      "cell_type": "CDP",
+      "members": [
+        "XChroma_xATAC_cdp_step41000.pt",
+        "XChroma_xATAC_cdp_step42000.pt",
+        "XChroma_xATAC_cdp_step43000.pt",
+        "XChroma_xATAC_cdp_step44000.pt",
+        "XChroma_xATAC_cdp_step45000.pt",
+        "XChroma_xATAC_cdp_step46000.pt",
+        "XChroma_xATAC_cdp_step47000.pt",
+        "XChroma_xATAC_cdp_step48000.pt",
+        "XChroma_xATAC_cdp_step49000.pt",
+        "XChroma_xATAC_cdp_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "8c93f7af97b9be20d3a5f441eadf8ca7d114d2e263591f1efb689ea511e35001"
+    },
+    {
+      "id": "precdc1_avg10",
+      "cell_type": "precDC1",
+      "members": [
+        "XChroma_xATAC_precdc1_step41000.pt",
+        "XChroma_xATAC_precdc1_step42000.pt",
+        "XChroma_xATAC_precdc1_step43000.pt",
+        "XChroma_xATAC_precdc1_step44000.pt",
+        "XChroma_xATAC_precdc1_step45000.pt",
+        "XChroma_xATAC_precdc1_step46000.pt",
+        "XChroma_xATAC_precdc1_step47000.pt",
+        "XChroma_xATAC_precdc1_step48000.pt",
+        "XChroma_xATAC_precdc1_step49000.pt",
+        "XChroma_xATAC_precdc1_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "322bda664e1e3c6fb6423f65e1d3344d353accc8a0f6a84fab9105cc71848b30"
+    },
+    {
+      "id": "cdc1_avg10",
+      "cell_type": "cDC1",
+      "members": [
+        "XChroma_xATAC_cdc1_step41000.pt",
+        "XChroma_xATAC_cdc1_step42000.pt",
+        "XChroma_xATAC_cdc1_step43000.pt",
+        "XChroma_xATAC_cdc1_step44000.pt",
+        "XChroma_xATAC_cdc1_step45000.pt",
+        "XChroma_xATAC_cdc1_step46000.pt",
+        "XChroma_xATAC_cdc1_step47000.pt",
+        "XChroma_xATAC_cdc1_step48000.pt",
+        "XChroma_xATAC_cdc1_step49000.pt",
+        "XChroma_xATAC_cdc1_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "0f8065bdc638bc7056fd517e32e8f801169945011138e64d43815a2df6a3fd1d"
+    },
+    {
+      "id": "thp1_avg10",
+      "cell_type": "THP-1",
+      "members": [
+        "XChroma_xATAC_thp1_step49100.pt",
+        "XChroma_xATAC_thp1_step49200.pt",
+        "XChroma_xATAC_thp1_step49300.pt",
+        "XChroma_xATAC_thp1_step49400.pt",
+        "XChroma_xATAC_thp1_step49500.pt",
+        "XChroma_xATAC_thp1_step49600.pt",
+        "XChroma_xATAC_thp1_step49700.pt",
+        "XChroma_xATAC_thp1_step49800.pt",
+        "XChroma_xATAC_thp1_step49900.pt",
+        "XChroma_xATAC_thp1_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "a605d415228c26e9e771a0cb594bc8b1b9d4b296a6f0003aec17a5035356d3c4"
+    },
+    {
+      "id": "d2pgclc_avg10",
+      "cell_type": "d2PGCLC",
+      "members": [
+        "XChroma_xATAC_d2pgclc_step41000.pt",
+        "XChroma_xATAC_d2pgclc_step42000.pt",
+        "XChroma_xATAC_d2pgclc_step43000.pt",
+        "XChroma_xATAC_d2pgclc_step44000.pt",
+        "XChroma_xATAC_d2pgclc_step45000.pt",
+        "XChroma_xATAC_d2pgclc_step46000.pt",
+        "XChroma_xATAC_d2pgclc_step47000.pt",
+        "XChroma_xATAC_d2pgclc_step48000.pt",
+        "XChroma_xATAC_d2pgclc_step49000.pt",
+        "XChroma_xATAC_d2pgclc_step50000.pt"
+      ],
+      "member_weight": 0.1,
+      "ordered_member_sha256_fingerprint": "00975a0ac267ee21147cf02d97a258a7019be81ef854b0d446e0095a84cbdf87"
+    }
+  ],
+  "calibrations": [
+    {
+      "id": "gm12878_training",
+      "ensemble": "gm12878_avg10",
+      "assembly": "GRCh38",
+      "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
+      "xchroma_scale": 1062.9903291441547,
+      "gp99": 6.207031,
+      "source_calibration_sha256": "e6c69645e0a9aea7ea53ee88973508c85a05a7764bf7971568a6d333d53aa659"
+    },
+    {
+      "id": "hct116_training",
+      "ensemble": "hct116_avg10",
+      "assembly": "GRCh38",
+      "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
+      "xchroma_scale": 1020.3265055229913,
+      "gp99": 6.191406,
+      "source_calibration_sha256": "f0ad6200cc99a0ab28e0355fa9a662ba5596aa740ace54e45cb1158dcba781e1"
+    },
+    {
+      "id": "hepg2_training",
+      "ensemble": "hepg2_avg10",
+      "assembly": "GRCh38",
+      "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
+      "xchroma_scale": 1030.0842872846365,
+      "gp99": 6.132812,
+      "source_calibration_sha256": "0e605a0c980a43b48a777553d43beaf687434d2159fa96f3b11b272d4d8620ab"
+    },
+    {
+      "id": "k562_training",
+      "ensemble": "k562_avg10",
+      "assembly": "GRCh38",
+      "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
+      "xchroma_scale": 1215.6612872453968,
+      "gp99": 6.054688,
+      "source_calibration_sha256": "5182a50ddb263a82cfabe26434df1a07f9eb6d63d88288460f73369693d729f5"
+    },
+    {
+      "id": "hap1_R1_chr8",
+      "ensemble": "hap1_avg10",
+      "assembly": "GRCh38",
+      "scope": "WT-derived scalar for this locus, fixed for its sequence edits.",
+      "region": {
+        "chrom": "chr8",
+        "start": 132600000,
+        "end": 133600000
+      },
+      "xchroma_scale": 240.39282629422556,
+      "gp99": 3.783203
+    },
+    {
+      "id": "hap1_R2_chr1",
+      "ensemble": "hap1_avg10",
+      "assembly": "GRCh38",
+      "scope": "WT-derived scalar for this locus, fixed for its sequence edits.",
+      "region": {
+        "chrom": "chr1",
+        "start": 180400000,
+        "end": 181400000
+      },
+      "xchroma_scale": 228.19945639233754,
+      "gp99": 3.783203
+    },
+    {
+      "id": "hap1_R3_chr5",
+      "ensemble": "hap1_avg10",
+      "assembly": "GRCh38",
+      "scope": "WT-derived scalar for this locus, fixed for its sequence edits.",
+      "region": {
+        "chrom": "chr5",
+        "start": 31350000,
+        "end": 32350000
+      },
+      "xchroma_scale": 233.3080208568131,
+      "gp99": 3.783203
+    },
+    {
+      "id": "mesc_sox2",
+      "ensemble": "mesc_avg10",
+      "assembly": "GRCm39",
+      "scope": "WT-derived scalar for the Sox2 perturbation study, fixed for its sequence edits.",
+      "xchroma_scale": 553.263634175695,
+      "gp99": 5.5273
+    },
+    {
+      "id": "mesc_synep_middle_ctcf",
+      "ensemble": "mesc_avg10",
+      "assembly": "GRCm39",
+      "scope": "WT-derived scalar shared by the synEP and middle-CTCF study conditions at this locus.",
+      "region": {
+        "chrom": "chr2",
+        "start": 178220000,
+        "end": 179220000
+      },
+      "xchroma_scale": 552.1600623033937,
+      "gp99": 5.5273
+    },
+    {
+      "id": "mdp_irf8",
+      "ensemble": "mdp_avg10",
+      "assembly": "GRCm39",
+      "scope": "WT-derived scalar for Irf8, fixed for its deletions.",
+      "region": {
+        "chrom": "chr8",
+        "start": 120973000,
+        "end": 121973000
+      },
+      "xchroma_scale": 50.752033422588,
+      "gp99": 3.367188
+    },
+    {
+      "id": "cdp_irf8",
+      "ensemble": "cdp_avg10",
+      "assembly": "GRCm39",
+      "scope": "WT-derived scalar for Irf8, fixed for its deletions.",
+      "region": {
+        "chrom": "chr8",
+        "start": 120973000,
+        "end": 121973000
+      },
+      "xchroma_scale": 58.4772093331497,
+      "gp99": 3.367188
+    },
+    {
+      "id": "precdc1_irf8",
+      "ensemble": "precdc1_avg10",
+      "assembly": "GRCm39",
+      "scope": "WT-derived scalar for Irf8, fixed for its deletions.",
+      "region": {
+        "chrom": "chr8",
+        "start": 120973000,
+        "end": 121973000
+      },
+      "xchroma_scale": 50.35888362966967,
+      "gp99": 3.177734
+    },
+    {
+      "id": "cdc1_irf8",
+      "ensemble": "cdc1_avg10",
+      "assembly": "GRCm39",
+      "scope": "WT-derived scalar for Irf8, fixed for its deletions.",
+      "region": {
+        "chrom": "chr8",
+        "start": 120973000,
+        "end": 121973000
+      },
+      "xchroma_scale": 466.25174180122553,
+      "gp99": 5.148438
+    },
+    {
+      "id": "thp1_ppif",
+      "ensemble": "thp1_avg10",
+      "assembly": "GRCh38",
+      "scope": "WT-derived scalar for the PPIF replacement study, fixed across sequence edits.",
+      "xchroma_scale": 256.8002046043317,
+      "gp99": 4.8046875
+    },
+    {
+      "id": "d2pgclc_t",
+      "ensemble": "d2pgclc_avg10",
+      "assembly": "GRCm39",
+      "scope": "WT-derived scalar for the T deletion study, fixed for its deletions.",
+      "region": {
+        "chrom": "chr17",
+        "start": 8153000,
+        "end": 9153000
+      },
+      "xchroma_scale": 94.51588433548727,
+      "gp99": 3.785156
+    }
+  ]
+}

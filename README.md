@@ -14,82 +14,41 @@ XChroma predicts a 1-Mb contact map at 1-kb resolution from DNA sequence and chr
 
 These DNA-only examples use cell-specific predicted ATAC-seq with the same frozen XChroma contact model across four human cell types. They show a **1-Mb interval at the MYC locus** at native **1-kb resolution**, with **ENCODE Hi-C (2026)** contacts above the diagonal and **XChroma DNA-only** predictions below it.
 
-## Install
-
-Python 3.10–3.12 is supported. For GPU inference, install the PyTorch build for
-your CUDA platform first.
+## Install and predict
 
 ```bash
-python -m pip install xchroma
-xchroma --version
-xchroma --help
+python -m pip install --upgrade xchroma
+xchroma predict --fasta sequence.fa --cell-type GM12878 --out result
 ```
 
-Model checkpoints are downloaded separately. The package runs locally on your
-CPU or GPU and retains the existing `xtrain` and `xatac` interfaces below. See
-the [package guide](PACKAGE.md) for the `xchroma` commands and optional dependencies.
+Supply one **1,048,576-base DNA sequence**, in FASTA or plain text. XChroma
+predicts the central **1 Mb** at **1-kb resolution**, saving an orange 3D-genome
+map (`result/map.png`), numerical predictions (`result/prediction.npz`) and a
+provenance manifest. Python 3.10–3.12 is supported. CUDA is selected when
+available, otherwise inference runs on CPU.
 
-## Predict a contact map from DNA and ATAC
+The first run automatically downloads and verifies **one averaged contact
+checkpoint and one averaged checkpoint for the selected cell type** (about
+161 MB total). Later runs reuse the cache. Each checkpoint averages the
+parameters of its ten original models; this is the website's 1+1 profile.
+Available cells: **GM12878, HCT116, HepG2, K562 and THP-1**.
 
-After installing XChroma, download the ten contact-model checkpoint files from the [model release](https://github.com/ahansenlab/XChroma/releases/tag/main-model-avg10-30500-35000) into `weights/`:
+To download ahead of time or use the original ten-output ensemble:
 
 ```bash
-python -m xtrain.checkpoints.verify --weights-dir weights
+xchroma download --cell-type GM12878
+xchroma predict --fasta sequence.fa --cell-type GM12878 --out result --offline
+xchroma predict --fasta sequence.fa --cell-type GM12878 --profile ensemble --out result_ensemble
 ```
 
-Supply a matching reference genome and chromatin-accessibility input:
+For a reference-genome interval:
 
 ```bash
-python -m xtrain.predict \
-  --genome-fa /path/to/hg38.fa \
-  --atac-dir /path/to/cell_atac \
-  --assembly hg38 \
-  --region chr8:127000000-128000000 \
-  --weights-dir weights \
-  --device cuda \
-  --out outputs/MYC.dna-atac
+xchroma predict --genome-fa hg38.fa --assembly hg38 \
+  --region chr8:127000000-128000000 --cell-type GM12878 --out result
 ```
 
-The output is a 1,000 × 1,000 contact map in `prediction.npz`, at 1-kb resolution. Use `--device cpu` for CPU inference. See the [inference guide](xtrain/GETTING_STARTED.md) for input formats and output values.
-
-## Predict a contact map from DNA only
-
-Use a cell-specific **xatac** model to predict accessibility, then pass its output
-and the same DNA sequence to **XChroma**. The contact model and weights are the same
-as above.
-
-Download the ten GM12878 xATAC checkpoints, `xatac_models.json` and `SHA256SUMS`
-from the [xATAC release](https://github.com/ahansenlab/XChroma/releases/tag/xatac-avg10-20261102)
-into `weights/xatac/gm12878`, then predict accessibility with the fixed training
-calibration. Use the matching indexed hg38 reference FASTA. See the
-[xatac guide](xatac/README.md#pretrained-ensembles) for checksum verification,
-other cell types and the scope of each calibration.
-
-```bash
-python -m xatac.predict \
-  --checkpoint weights/xatac/gm12878/XChroma_xATAC_gm12878_step*.pt \
-  --fasta /path/to/hg38.fa --assembly hg38 --chrom chr8 \
-  --start 127000000 --end 128000000 \
-  --xchroma-scale 1062.9903291441547 --gp99 6.207031 \
-  --device cuda --output outputs/MYC.atac.npz
-```
-
-Then predict the contact map:
-
-```bash
-python -m xtrain.predict \
-  --genome-fa /path/to/hg38.fa \
-  --atac-npz outputs/MYC.atac.npz \
-  --assembly hg38 \
-  --region chr8:127000000-128000000 \
-  --weights-dir weights \
-  --device cuda \
-  --out outputs/MYC.dna-only
-```
-
-The DNA-only map is saved as `outputs/MYC.dna-only/prediction.npz`. The predicted
-accessibility is already normalized for XChroma; this command uses it directly.
-
-For CPU inference, replace `--device cuda` with `--device cpu --threads 8`
-in both commands. Verified 1-Mb DNA-only examples took 6.0–6.4 min
-with eight CPU threads on Linux, after reference-context preparation.
+See the [package guide](PACKAGE.md) for caching, measured ATAC inputs, model
+profiles, calibration scope and output details. The original source interfaces
+remain available in the [contact-model guide](xtrain/GETTING_STARTED.md),
+[DNA-to-accessibility guide](xatac/README.md) and [metrics library](xbench/).
