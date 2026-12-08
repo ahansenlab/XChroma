@@ -2,6 +2,8 @@
 
 High-resolution, cell-type-specific 3D genome prediction and in silico mutagenesis.
 
+[Preprint (bioRxiv)](https://www.biorxiv.org/content/10.64898/2026.12.04.771483v1) · [Web server](https://xchroma.ai)
+
 XChroma predicts a 1-Mb contact map at 1-kb resolution from DNA sequence and chromatin accessibility. The same contact model can be applied to new cell types without retraining.
 
 **DNA-only prediction and in silico mutagenesis.** [xatac](xatac/) learns sequence-to-accessibility mappings from experimental ATAC-seq, with one model per cell type. Its predicted accessibility, together with the DNA sequence, supplies the frozen XChroma model to predict how sequence edits alter genome folding in that cellular context.
