@@ -2,7 +2,7 @@
 
 High-resolution, cell-type-specific 3D genome prediction and in silico mutagenesis.
 
-[Preprint (bioRxiv)](https://www.biorxiv.org/content/10.64898/2026.12.04.771483v1) · [Web server](https://xchroma.ai)
+[Preprint (bioRxiv)](https://www.biorxiv.org/content/10.64898/2026.12.04.771483v1)
 
 XChroma predicts a 1-Mb contact map at 1-kb resolution from DNA sequence and chromatin accessibility. The same contact model can be applied to new cell types without retraining.
 
