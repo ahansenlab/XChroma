@@ -23,9 +23,21 @@ The first run downloads about **161 MB**: one shared 3D-genome checkpoint
 parameter average of its ten source checkpoints, so prediction requires one
 forward pass through each model. Other cell types are not downloaded.
 
-Outputs include `sequence_GM12878/map.png`, `sequence_GM12878/prediction.npz` and a provenance
-manifest. The numerical matrix is in native **ln(O/E)** space; the PNG uses the
+Outputs include `sequence_GM12878/sequence_GM12878_3D_genome.png`,
+`sequence_GM12878/sequence_GM12878_prediction.npz` and
+`sequence_GM12878/sequence_GM12878_manifest.json`. The numerical matrix is in native **ln(O/E)** space; the PNG uses the
 orange YlOrRd palette with display-only P1–P99 limits.
+
+With **0.3.3 or later**, output filenames include the resolved gene symbol or
+input filename, plus the cell type. Reference-interval filenames also include
+the assembly and coordinates. DNA and accessibility intermediate files use the
+same prefix; their contents and inference settings are unchanged. The manifest's
+`files` object records the output filenames for scripts that consume the results.
+
+After a successful prediction, XChroma opens the result folder on your local
+desktop and prints its absolute path. Use `--no-open` for batch work. SSH and
+headless sessions skip opening a window; a missing file manager never makes a
+completed prediction fail.
 
 With **0.3.2 or later**, `--out` is optional. The default directory is named
 `GENE_CELL` for gene input or `filename_CELL` for DNA files. Existing default
@@ -57,9 +69,9 @@ Only the requested sequence is downloaded, not the entire genome. Queries are
 cached under the XChroma cache; `--offline` can repeat a previously cached query
 when the model weights are also cached.
 
-The PNG labels the gene, cell type and genomic coordinates. `prediction.npz`
+The PNG labels the gene, cell type and genomic coordinates. `MYC_K562_prediction.npz`
 contains the genomic interval, gene symbol and centering mode, and
-`manifest.json` records the resolved gene, annotation source and sequence hash.
+`MYC_K562_manifest.json` records the resolved gene, annotation source and sequence hash.
 Negative-strand genes retain the reference chromosome's forward orientation;
 TSS selection accounts for the strand. Windows too close to a chromosome end
 are rejected rather than padded or shifted. Unresolvable or ambiguous gene

@@ -24,7 +24,7 @@ pip install xchroma
 
 Use Python **3.10–3.12** on Linux or macOS. Inference runs on your own NVIDIA GPU
 when CUDA is available, otherwise on CPU. To update an older installation, run
-`pip install --upgrade xchroma`. The commands below use **0.3.2 or later**.
+`pip install --upgrade xchroma`. The result naming and folder opening below use **0.3.3 or later**.
 
 ### Gene name + cell type
 
@@ -57,14 +57,18 @@ case-insensitive; `THP1` is also accepted.
 
 Results are saved automatically to `MYC_K562/` or `dna_GM12878/` for the examples
 above. Add `--out my_folder` to choose a different location.
+After a successful prediction, the result folder opens automatically on your
+desktop. Use `--no-open` to turn this off; SSH and headless sessions skip it.
+The command also prints the full path to your results.
 
-Each result directory contains:
+Files include the gene and cell type (or the input filename and cell type).
+For the MYC example:
 
 | File | Contents |
 | --- | --- |
-| `map.png` | Predicted 3D-genome map; gene mode includes the gene name and genomic coordinates |
-| `prediction.npz` | 1000 × 1000 numerical matrix in native ln(O/E), with coordinates and cell type |
-| `manifest.json` | Model, input and reference information for reproducing the prediction |
+| `MYC_K562_3D_genome.png` | Predicted 3D-genome map; gene mode includes the gene name and genomic coordinates |
+| `MYC_K562_prediction.npz` | 1000 × 1000 numerical matrix in native ln(O/E), with coordinates and cell type |
+| `MYC_K562_manifest.json` | Model, input and reference information for reproducing the prediction |
 
 If the default directory already exists, XChroma adds `_2`, `_3`, and so on.
 An explicit `--out` must name a new directory; existing results are never overwritten.

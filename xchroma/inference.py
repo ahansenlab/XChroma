@@ -105,21 +105,60 @@ def build_parser():
     parser.add_argument("--global-p99", type=float, help="Source-global normalization, for --atac-dir only")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--threads", type=int, default=8)
-    parser.add_argument("--no-plot", action="store_true", help="Save numerical prediction without map.png")
+    parser.add_argument("--no-plot", action="store_true", help="Save numerical prediction without a PNG image")
+    parser.add_argument("--no-open", action="store_true", help="Do not open the result folder after prediction")
     return parser
 
 
-def _default_output(args):
+def _safe_label(value):
+    # Labels name one filesystem entry, never a path or a shell command.
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", value).strip("._-")[:120] or "prediction"
+
+
+def _output_prefix(args, prepared=None):
     source = args.gene.strip().upper() if args.gene is not None else args.fasta.stem
-    # Input labels name a single directory in the working directory, never a path.
-    label = re.sub(r"[^A-Za-z0-9_.-]+", "_", source).strip("._-")[:120] or "prediction"
-    base = f"{label}_{args.cell_type or 'ATAC'}"
+    if prepared is not None:
+        if "gene" in prepared:
+            source = prepared["gene"]["symbol"]
+        elif args.region is not None:
+            chrom, start, end = args.region
+            source = f"{source}_{args.assembly}_{chrom}_{start}-{end}"
+    return f"{_safe_label(source)}_{args.cell_type or 'ATAC'}"
+
+
+def _default_output(args):
+    base = _output_prefix(args)
     candidate = Path(base)
     suffix = 2
     while os.path.lexists(candidate):
         candidate = Path(f"{base}_{suffix}")
         suffix += 1
     return candidate
+
+
+def _open_output_directory(directory):
+    """Ask the local desktop to open results; never fail a completed prediction."""
+    import subprocess
+
+    if any(os.environ.get(name) for name in ("SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY")):
+        return False
+    path = str(Path(directory).resolve())
+    try:
+        if sys.platform == "win32":
+            os.startfile(path)
+            return True
+        if sys.platform == "darwin":
+            command = ["open", path]
+        elif sys.platform.startswith("linux") and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            command = ["xdg-open", path]
+        else:
+            return False
+        subprocess.run(command, check=True, timeout=5, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except (OSError, subprocess.SubprocessError):
+        print(f"Results are saved; could not open the folder automatically: {path}", file=sys.stderr)
+        return False
 
 
 def validate_inputs(args):
@@ -247,8 +286,7 @@ def _source_hashes():
     return {name: sha256(base / name) for name in files}
 
 
-def _write_fasta(directory, sequence):
-    fasta = directory / "native_context.fasta"
+def _write_fasta(fasta, sequence):
     heading = (">" + CONTIG + "\n").encode("ascii")
     fasta.write_bytes(heading + sequence + b"\n")
     Path(str(fasta) + ".fai").write_text(f"{CONTIG}\t{len(sequence)}\t{len(heading)}\t{len(sequence)}\t{len(sequence) + 1}\n")
@@ -312,6 +350,14 @@ def _contact_forward(x, bundle, device, record, save):
 
 def run(args):
     prepared = validate_inputs(args)
+    prefix = _output_prefix(args, prepared)
+    files = {"prediction": f"{prefix}_prediction.npz", "manifest": f"{prefix}_manifest.json"}
+    if not args.no_plot:
+        files["plot"] = f"{prefix}_3D_genome.png"
+    if prepared["sequence"] is not None:
+        files["native_context"] = f"{prefix}_DNA.fasta"
+    if args.cell_type:
+        files["accessibility"] = f"{prefix}_accessibility.npz"
     import numpy as np
     import torch
     from xtrain.checkpoints.verify import read_manifest
@@ -331,7 +377,7 @@ def run(args):
     internal_coordinates = {key: prepared[key] for key in ("assembly", "chrom", "start", "end")}
     output_coordinates = prepared.get("output_coordinates", internal_coordinates)
     record = {"status": "INPUTS_VERIFIED", "started_utc": datetime.now(timezone.utc).isoformat(),
-        "profile": args.profile, "cell_type": args.cell_type, "source_sha256": sources,
+        "profile": args.profile, "cell_type": args.cell_type, "source_sha256": sources, "files": files,
         **output_coordinates, "coordinate_convention": "0-based half-open",
         "resolution_bp": 1000, "input": prepared["input"], "inference_executed": False,
         "completed_members": [], "runtime": {"python": platform.python_version(), "numpy": np.__version__,
@@ -340,18 +386,18 @@ def run(args):
     if "gene" in prepared:
         record["gene"] = prepared["gene"]
         record["internal_sequence_coordinates"] = internal_coordinates
-        record["internal_coordinate_convention"] = "0-based half-open offsets in native_context.fasta"
-    receipt_path = args.out / "manifest.json"
+        record["internal_coordinate_convention"] = f"0-based half-open offsets in {files['native_context']}"
+    receipt_path = args.out / files["manifest"]
     save = lambda: _save_record(receipt_path, record)
     save()
     try:
         if device == "cuda":
             torch.cuda.reset_peak_memory_stats()
         if prepared["sequence"] is not None:
-            prepared["fasta"] = _write_fasta(args.out, prepared.pop("sequence"))
+            prepared["fasta"] = _write_fasta(args.out / files["native_context"], prepared.pop("sequence"))
             record["input"]["canonical_fasta_sha256"] = sha256(prepared["fasta"])
             record["input"]["coordinates_note"] = (
-                "Accessibility and prepared-input metadata use local sequence offsets; prediction.npz and this manifest use hg38 genomic coordinates"
+                f"Accessibility and prepared-input metadata use local sequence offsets; {files['prediction']} and this manifest use hg38 genomic coordinates"
                 if "gene" in prepared else "Offsets in the submitted sequence, not genomic coordinates")
         record["status"] = "RESOLVING_WEIGHTS"
         save()
@@ -378,7 +424,7 @@ def run(args):
             record["status"] = "PREDICTING_ACCESSIBILITY"
             save()
             print(f"Predicting {args.cell_type} accessibility on {device}…", file=sys.stderr, flush=True)
-            atac_path = args.out / "accessibility.npz"
+            atac_path = args.out / files["accessibility"]
             with torch.autocast(device_type=device, enabled=False):
                 signal = predict_atac(cell["paths"], prepared["fasta"], prepared["chrom"],
                     prepared["start"], prepared["end"], atac_path, device_name=device,
@@ -396,8 +442,8 @@ def run(args):
         print(f"Predicting the 3D genome on {device}…", file=sys.stderr, flush=True)
         mean = _contact_forward(prepared.pop("x"), contact, device, record, save)
         record["inference_executed"] = True
-        output = args.out / "prediction.npz"
-        temporary = args.out / ".prediction.npz.tmp"
+        output = args.out / files["prediction"]
+        temporary = output.with_name(f".{output.name}.tmp")
         gene_arrays = {}
         if "gene" in prepared:
             gene = prepared["gene"]
@@ -417,7 +463,7 @@ def run(args):
         del mean
         if not args.no_plot:
             from .render import render_prediction
-            png = args.out / "map.png"
+            png = args.out / files["plot"]
             display = render_prediction(output, png)
             record["plot"] = {"file": png.name, "sha256": sha256(png), "display": display}
         record["status"] = "COMPLETE"
@@ -441,10 +487,14 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, RuntimeError, ImportError) as exc:
         print(f"xchroma predict: {exc}", file=sys.stderr)
         return 1
-    print(f"Prediction: {args.out / record['output']['file']}")
+    directory = args.out.resolve()
+    print(f"Result folder: {directory}")
+    print(f"Prediction: {directory / record['output']['file']}")
     if "plot" in record:
-        print(f"3D genome image: {args.out / record['plot']['file']}")
-    print(f"Provenance: {args.out / 'manifest.json'}")
+        print(f"3D genome image: {directory / record['plot']['file']}")
+    print(f"Provenance: {directory / record['files']['manifest']}")
+    if not args.no_open:
+        _open_output_directory(directory)
     return 0
 
 
