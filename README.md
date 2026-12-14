@@ -24,7 +24,7 @@ pip install xchroma
 
 Use Python **3.10–3.12** on Linux or macOS. Inference runs on your own NVIDIA GPU
 when CUDA is available, otherwise on CPU. To update an older installation, run
-`pip install --upgrade xchroma`. Batch prediction, mouse references and the Python API below require **0.4.0 or later**.
+`pip install --upgrade xchroma`. Batch prediction, mouse references and the Python API below require **0.4.1 or later**.
 
 ### Gene name + cell type
 

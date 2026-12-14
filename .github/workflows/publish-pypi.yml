@@ -8,7 +8,7 @@ on:
         description: Exact version in pyproject.toml to publish
         required: true
         type: string
-        default: '0.4.0'
+        default: '0.4.1'
 
 permissions:
   contents: read
@@ -47,6 +47,12 @@ jobs:
           python - <<'PY'
           import hashlib, json, subprocess, tarfile, zipfile
           from pathlib import Path
+          from xchroma.weights import _asset, _mean_registry
+          registry = _mean_registry()
+          for model in [registry['contact'], *registry['cells'].values()]:
+              for member in model['members']:
+                  assert member.get('publication_status') != 'pending', 'Publish and promote all registered weights before PyPI release'
+                  _asset(member)
           tracked = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
           assert not any('tests' in Path(p).parts for p in tracked), 'Keep tests in the internal checkout'
           assert not any(part in ('build', 'dist', '__pycache__') or part.endswith('.egg-info')

@@ -790,8 +790,7 @@
             "track_mean": 1.5452985395547316
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_a549nodex_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_a549nodex_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -902,8 +901,7 @@
             "track_mean": 1.761107990763304
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_mdp_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_mdp_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1011,8 +1009,7 @@
             "track_mean": 1.4202324147672698
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cdp_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cdp_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1120,8 +1117,7 @@
             "track_mean": 1.8092038991821495
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_precdc1_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_precdc1_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1229,8 +1225,7 @@
             "track_mean": 0.7264987735780964
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cdc1_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cdc1_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1351,8 +1346,7 @@
             "track_mean": 0.9623077603789416
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_hap1_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_hap1_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1473,8 +1467,7 @@
             "track_mean": 1.5856962921025677
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_mcf7_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_mcf7_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1595,8 +1588,7 @@
             "track_mean": 2.1525416730927773
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_jurkat_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_jurkat_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1717,8 +1709,7 @@
             "track_mean": 4.0220878932241835
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_naive_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_naive_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1839,8 +1830,7 @@
             "track_mean": 5.1067408558634
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_memoryprecursor_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_memoryprecursor_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {
@@ -1961,8 +1951,7 @@
             "track_mean": 3.4296260367756117
           },
           "tensor_count": 204,
-          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_terminaleffector_weight_mean10_20261214.pt",
-          "publication_status": "pending"
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_terminaleffector_weight_mean10_20261214.pt"
         }
       ],
       "calibration": {

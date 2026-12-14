@@ -2,7 +2,7 @@
 
 Predict a cell-type-specific 3D genome from DNA. XChroma downloads the required
 weights on the first run and computes locally on your CPU or NVIDIA GPU.
-Version **0.4.0** adds gene/BED batches, reusable Python models, verified result
+Version **0.4.1** adds gene/BED batches, reusable Python models, verified result
 caching, and human/mouse reference lookup.
 
 ## Install and predict
