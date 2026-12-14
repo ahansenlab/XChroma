@@ -76,15 +76,23 @@ def _open_url(url):
     return urllib.request.build_opener(_SafeRedirect()).open(request, timeout=60)
 
 
-def _asset(item):
+def _asset(item, *, require_url=True):
     filename = _name(item.get("filename"))
     size, sha = item.get("bytes"), item.get("sha256")
     if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
         raise ValueError("Checkpoint byte count must be a positive integer")
     if not isinstance(sha, str) or not _SHA256.fullmatch(sha):
         raise ValueError("Checkpoint manifest requires a SHA256 digest")
-    url = _https_url(item.get("download_url"), initial=True, filename=filename)
-    return {"filename": filename, "bytes": size, "sha256": sha, "download_url": url}
+    url = item.get("download_url")
+    pending = item.get("publication_status") == "pending"
+    if pending and require_url:
+        raise WeightDownloadError(f"The exact website checkpoint {filename} is not published yet; no substitute model will be downloaded")
+    if url is not None or not pending:
+        url = _https_url(url, initial=True, filename=filename)
+    result = {"filename": filename, "bytes": size, "sha256": sha, "download_url": url}
+    if pending:
+        result["publication_status"] = "pending"
+    return result
 
 
 def _valid_file(path, asset):
@@ -150,7 +158,7 @@ def _download(asset, target):
 
 
 def _ensure_files(directory, members, offline=False):
-    assets = [_asset(item) for item in members]
+    assets = [_asset(item, require_url=not offline) for item in members]
     if not assets or len({a["filename"] for a in assets}) != len(assets):
         raise ValueError("Checkpoint manifest must contain distinct member filenames")
     if offline:
@@ -190,14 +198,14 @@ def _read_registry(filename):
     except FileNotFoundError as exc:
         raise WeightDownloadError(f"The installed XChroma package is missing {filename}; reinstall it") from exc
     digest = hashlib.sha256(raw).hexdigest()
-    if filename == "xatac_models.json":
+    if filename in ("xatac_models.json", "mean_models.json"):
         matches = []
         for line in (_ASSETS / "SHA256SUMS").read_text().splitlines():
             fields = line.split()
             if len(fields) == 2 and fields[1].lstrip("*") == filename:
                 matches.append(fields[0])
         if matches != [digest]:
-            raise WeightDownloadError("Packaged xATAC registry failed its SHA256 check; reinstall XChroma")
+            raise WeightDownloadError("Packaged model registry failed its SHA256 check; reinstall XChroma")
     try:
         data = json.loads(raw)
     except (ValueError, UnicodeError) as exc:
@@ -227,7 +235,8 @@ def available_cell_types(profile="mean"):
     """List cells with registered weights for a profile, without downloading them."""
     if _profile(profile) == "mean":
         return tuple(_mean_registry()["cells"])
-    return tuple(item["cell_type"] for item in _ensemble_registry()["ensembles"])
+    allowed = _mean_registry()["cells"]
+    return tuple(item["cell_type"] for item in _ensemble_registry()["ensembles"] if item["cell_type"] in allowed)
 
 
 def _cell_token(value):
@@ -240,7 +249,10 @@ def canonical_cell_type(cell_type, profile="mean"):
     """Resolve capitalization and separator variants to a registered cell name."""
     choices = available_cell_types(profile)
     token = _cell_token(cell_type)
-    matches = [cell for cell in choices if _cell_token(cell) == token]
+    metadata = _mean_registry()["cells"]
+    matches = [cell for cell in choices if token in {
+        _cell_token(cell), _cell_token(metadata[cell].get("label", cell)),
+        *(_cell_token(alias) for alias in metadata[cell].get("aliases", []))}]
     if len(matches) != 1:
         raise ValueError(f"Unknown cell type {cell_type!r} for {profile}: choose " + ", ".join(choices))
     return matches[0]
@@ -257,7 +269,7 @@ def _calibration(item):
 
 
 def _source(registry, filename):
-    keys = ("release_tag", "repository", "software_commit", "architecture_sha256", "calibration_scope")
+    keys = ("release_tag", "repository", "software_commit", "architecture_sha256", "calibration_scope", "website_profile_sha256", "public_cells_sha256", "calibration_release_id")
     return {"registry": filename, "registry_sha256": registry.get("_registry_sha256"),
             **{key: registry[key] for key in keys if key in registry}}
 
@@ -267,8 +279,8 @@ def _ensure_model(entry, cache_dir, offline, profile, *, cell_type=None, calibra
     model_id = _name(entry["model_id"], "model ID")
     members = []
     for item in entry["members"]:
-        member = _asset(item)
-        for key in ("source_members", "source_mean_sha256", "averaging_policy", "tensor_equality_verified"):
+        member = _asset(item, require_url=not offline)
+        for key in ("source_members", "source_mean_sha256", "averaging_policy", "tensor_equality_verified", "tensor_sha256", "model_config"):
             if key in item:
                 member[key] = item[key]
         members.append(member)
@@ -307,7 +319,7 @@ def ensure_cell_weights(cell_type, cache_dir=None, offline=False, profile="mean"
     if profile == "mean":
         registry = _mean_registry()
         entry = registry["cells"][cell]
-        calibrations = [_calibration(entry["calibration"])]
+        calibrations = [_bound_calibration(entry)]
         source = _source(registry, "mean_models.json")
     else:
         registry = _ensemble_registry()
@@ -326,3 +338,86 @@ def ensure_cell_weights(cell_type, cache_dir=None, offline=False, profile="mean"
     calibration = calibrations[0] if len(calibrations) == 1 else None
     return _ensure_model(entry, cache_dir, offline, profile, cell_type=cell,
                          calibration=calibration, calibrations=calibrations, source=source)
+
+
+def cell_metadata(cell_type, profile="mean"):
+    """Return display/species metadata and the gene lookup default, not a model build."""
+    cell = canonical_cell_type(cell_type, profile=profile)
+    entry = _mean_registry()["cells"][cell]
+    species = entry.get("species", "human")
+    if species not in ("human", "mouse"):
+        raise WeightDownloadError("Invalid cell species in the packaged model registry")
+    return {"cell_type": cell, "label": entry.get("label", cell), "species": species,
+            "default_reference": "mm39" if species == "mouse" else "hg38"}
+
+
+def _bound_calibration(entry):
+    calibration = _calibration(entry["calibration"])
+    if calibration.get("release_id"):
+        members = entry.get("members", [])
+        if len(members) != 1:
+            raise WeightDownloadError("Accessibility calibration requires one averaged checkpoint")
+        member = members[0]
+        source_sha = member.get("source_mean_sha256", member.get("sha256"))
+        if calibration.get("checkpoint_sha256") != source_sha:
+            raise WeightDownloadError("Accessibility calibration does not match its source checkpoint")
+        if source_sha != member.get("sha256") and (
+                member.get("tensor_equality_verified") is not True or
+                not _SHA256.fullmatch(str(member.get("tensor_sha256", "")))):
+            raise WeightDownloadError("Exported checkpoint is missing its tensor-equivalence binding")
+        if calibration.get("download_checkpoint_sha256") != member.get("sha256"):
+            raise WeightDownloadError("Accessibility calibration does not match the downloadable checkpoint")
+        if not _SHA256.fullmatch(str(calibration.get("profile_sha256", ""))):
+            raise WeightDownloadError("Accessibility calibration is missing its released profile hash")
+        if calibration.get("reference_assembly") not in ("hg38", "mm10", "mm39"):
+            raise WeightDownloadError("Invalid calibration reference assembly")
+        if calibration.get("formula") != "log1p(inverse_scaled_predicted_sites * scale) / gp99":
+            raise WeightDownloadError("Unsupported accessibility calibration formula")
+    return calibration
+
+
+def model_identity(cell_type, *, profile="mean"):
+    """Describe exact checkpoint/calibration identities without downloads or torch."""
+    profile = _profile(profile)
+    cell = canonical_cell_type(cell_type, profile=profile)
+    if profile == "mean":
+        registry = _mean_registry()
+        contact, accessibility = registry["contact"], registry["cells"][cell]
+        calibration = _bound_calibration(accessibility)
+        calibrations = [calibration]
+        sources = {"mean_models.json": registry["_registry_sha256"]}
+    else:
+        from xtrain.checkpoints.verify import read_manifest
+        manifest = read_manifest()
+        contact = {"model_id": manifest["release_id"], "members": manifest["members"]}
+        registry = _ensemble_registry()
+        ensemble = next(item for item in registry["ensembles"] if item["cell_type"] == cell)
+        files = {item["filename"]: item for item in registry["files"]}
+        if len(files) != len(registry["files"]):
+            raise ValueError("Duplicate xATAC checkpoint filenames in registry")
+        members = []
+        for filename in ensemble["members"]:
+            member = dict(files[filename])
+            member["download_url"] = "https://github.com" + _RELEASE_PREFIX + registry["release_tag"] + "/" + filename
+            members.append(member)
+        accessibility = {"model_id": ensemble["id"], "members": members}
+        calibrations = [_calibration(item) for item in registry["calibrations"] if item["ensemble"] == ensemble["id"]]
+        calibration = calibrations[0] if len(calibrations) == 1 else None
+        sources = {"xatac_models.json": registry["_registry_sha256"],
+                   "contact_release_id": manifest["release_id"]}
+    def identity(entry):
+        assets = []
+        for item in entry["members"]:
+            asset = _asset(item, require_url=False)
+            asset["size_bytes"] = asset["bytes"]
+            for key in ("source_mean_sha256", "tensor_sha256", "tensor_equality_verified", "model_config"):
+                if key in item:
+                    asset[key] = item[key]
+            assets.append(asset)
+        return {"model_id": entry["model_id"], "assets": assets}
+    contact_id, accessibility_id = identity(contact), identity(accessibility)
+    accessibility_id.update(calibration=calibration, calibrations=calibrations)
+    return {"profile": profile, "cell_type": cell, "contact": contact_id,
+            "accessibility": accessibility_id, "registries": sources,
+            "metadata": cell_metadata(cell, profile=profile),
+            "default_reference": cell_metadata(cell, profile=profile)["default_reference"]}

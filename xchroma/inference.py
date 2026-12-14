@@ -17,15 +17,16 @@ NATIVE_BP = 1_048_576
 CONTACT_BP = 1_000_000
 CROP_START = (NATIVE_BP - CONTACT_BP) // 2
 CONTIG = "submitted_sequence"
-CELLS = ("GM12878", "K562", "HCT116", "HepG2", "THP-1")
+from .weights import available_cell_types, canonical_cell_type
+
+CELLS = available_cell_types()
 
 
 def cell_type(value):
-    token = re.sub(r"[\s_-]", "", value).casefold()
-    for cell in CELLS:
-        if re.sub(r"[\s_-]", "", cell).casefold() == token:
-            return cell
-    raise argparse.ArgumentTypeError("Choose a prediction-ready cell type: " + ", ".join(CELLS))
+    try:
+        return canonical_cell_type(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
 def sha256(path):
@@ -82,11 +83,13 @@ def _region(value):
 
 def build_parser():
     parser = argparse.ArgumentParser(prog="xchroma predict",
-        description="Predict a cell-type-specific 3D genome map from DNA, optionally with supplied ATAC.")
+        description="Predict a cell-type-specific 3D genome map from DNA, optionally with supplied ATAC.",
+        epilog="Batch: xchroma predict --genes genes.txt --cell-type K562; or --bed regions.bed "
+               "--genome-fa ref.fa --assembly hg38 --cell-type K562. Add --help to either command for batch options.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--fasta", "--genome-fa", dest="fasta", type=Path,
                         help="One 1,048,576-base FASTA/plain-DNA sequence, or an indexed reference FASTA with --region")
-    source.add_argument("--gene", help="Human gene symbol or ENSG ID; predict its hg38 context centered on the TSS")
+    source.add_argument("--gene", help="Human or mouse gene, centered on its canonical TSS; or an assembly-qualified point such as 'mm10 chr8:127736230'")
     parser.add_argument("--center", choices=("midpoint", "tss"), default=None,
                         help=argparse.SUPPRESS)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -96,7 +99,7 @@ def build_parser():
     parser.add_argument("--out", type=Path,
                         help="Output directory (default: GENE_CELL or filename_CELL; adds _2, _3 if needed)")
     parser.add_argument("--region", type=_region, help="Exactly 1 Mb, 0-based half-open chrom:start-end")
-    parser.add_argument("--assembly", help="Reference assembly, required with --region; --gene defaults to hg38")
+    parser.add_argument("--assembly", help="Reference assembly, required with --region; gene defaults: human hg38, mouse mm39")
     parser.add_argument("--profile", choices=("mean", "ensemble"), default=None,
                         help="mean (default): published averaged weights; ensemble: ten original members per model")
     parser.add_argument("--cache-dir", type=Path)
@@ -106,6 +109,7 @@ def build_parser():
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--no-plot", action="store_true", help="Save numerical prediction without a PNG image")
+    parser.add_argument("--no-cache", action="store_true", help="Run inference without reading or saving the local result cache")
     parser.add_argument("--no-open", action="store_true", help="Do not open the result folder after prediction")
     return parser
 
@@ -120,6 +124,9 @@ def _output_prefix(args, prepared=None):
     if prepared is not None:
         if "gene" in prepared:
             source = prepared["gene"]["symbol"]
+        elif "position" in prepared:
+            point = prepared["position"]
+            source = f"{point['assembly']}_{prepared['output_coordinates']['chrom']}_{point['position']}"
         elif args.region is not None:
             chrom, start, end = args.region
             source = f"{source}_{args.assembly}_{chrom}_{start}-{end}"
@@ -187,37 +194,52 @@ def validate_inputs(args):
             raise ValueError("--gene determines its genomic interval and cannot be combined with --region")
         if args.cell_type is None:
             raise ValueError("--gene requires --cell-type; supplied ATAC modes require --fasta")
-        if args.assembly is not None and args.assembly.casefold() not in ("hg38", "grch38"):
-            raise ValueError("--gene currently supports human hg38/GRCh38 only")
         if not args.gene.strip():
-            raise ValueError("--gene requires a nonempty human gene symbol")
-        from .genes import prepare_gene
+            raise ValueError("--gene requires a nonempty gene or coordinate query")
+        from .genes import prepare_gene, prepare_position, reference_spec, parse_reference_query
+        from .weights import model_identity
+        default_reference = model_identity(args.cell_type, profile=args.profile).get("metadata", {}).get("default_reference", "hg38")
+        query = parse_reference_query(args.gene, args.assembly or default_reference)
+        if args.assembly is not None and reference_spec(args.assembly)["assembly"] != query["assembly"]:
+            raise ValueError("Coordinate query and --assembly specify different reference builds")
         center = args.center or "tss"
-        print(f"Resolving {args.gene} and its hg38 DNA context ({center})…", file=sys.stderr, flush=True)
-        bundle = prepare_gene(args.gene, center=center, assembly=args.assembly,
-                              cache_dir=args.cache_dir, offline=args.offline)
-        sequence, gene, coordinates = bundle["sequence"], bundle["gene"], bundle["output_coordinates"]
+        print(f"Resolving {args.gene} and its {query['assembly']} DNA context…", file=sys.stderr, flush=True)
+        if query["kind"] == "position":
+            if args.center is not None:
+                raise ValueError("--center applies only to gene names")
+            bundle = prepare_position(query["chrom"], query["position"], assembly=query["assembly"],
+                                      cache_dir=args.cache_dir, offline=args.offline)
+            metadata_key = "position"
+        else:
+            bundle = prepare_gene(query["gene"], center=center, assembly=query["assembly"],
+                                  cache_dir=args.cache_dir, offline=args.offline)
+            metadata_key = "gene"
+        sequence, metadata, coordinates = bundle["sequence"], bundle[metadata_key], bundle["output_coordinates"]
         if not isinstance(sequence, bytes) or len(sequence) != NATIVE_BP:
-            raise ValueError("Gene context must contain exactly 1,048,576 DNA bases")
+            raise ValueError("Reference context must contain exactly 1,048,576 DNA bases")
         _validate_bases(sequence)
-        if (coordinates.get("assembly") != "hg38" or not re.fullmatch(r"chr(?:[1-9]|1[0-9]|2[0-2]|X|Y)", coordinates.get("chrom", ""))
+        spec = reference_spec(query["assembly"])
+        allowed = {"chrM" if name == "MT" else "chr" + name for name in spec["primary"]}
+        if (coordinates.get("assembly") != spec["assembly"] or coordinates.get("chrom") not in allowed
                 or not all(type(coordinates.get(key)) is int for key in ("start", "end"))
                 or coordinates["start"] < CROP_START or coordinates["end"] - coordinates["start"] != CONTACT_BP):
-            raise ValueError("Gene output coordinates must describe a complete 1-Mb hg38 interval")
-        if (gene.get("center") != center or gene.get("center0") != coordinates["start"] + CONTACT_BP // 2
-                or gene.get("strand") not in (-1, 1) or not isinstance(gene.get("symbol"), str) or not gene["symbol"]):
+            raise ValueError("Reference output coordinates must describe a complete 1-Mb interval")
+        if metadata.get("center0") != coordinates["start"] + CONTACT_BP // 2:
+            raise ValueError("Reference center and output coordinates disagree")
+        if metadata_key == "gene" and (metadata.get("center") != center or metadata.get("strand") not in (-1, 1)
+                                      or not isinstance(metadata.get("symbol"), str) or not metadata["symbol"]):
             raise ValueError("Gene metadata and output coordinates disagree")
-        context = gene.get("native_context", {})
-        expected_context = {"assembly": "hg38", "chrom": coordinates["chrom"],
+        context = metadata.get("native_context", {})
+        expected_context = {"assembly": spec["assembly"], "chrom": coordinates["chrom"],
                             "start": coordinates["start"] - CROP_START, "end": coordinates["end"] + CROP_START}
         if not isinstance(context, dict) or any(context.get(key) != value for key, value in expected_context.items()):
-            raise ValueError("Gene native context and predicted genomic interval disagree")
-        receipt = {"format": "gene_context", "requested_gene": args.gene,
+            raise ValueError("Native reference context and predicted interval disagree")
+        receipt = {"format": metadata_key + "_context", "requested_gene": args.gene,
             "sequence_sha256": hashlib.sha256(sequence).hexdigest(), "native_length_bp": len(sequence),
-            "native_genomic_context": gene["native_context"], "sequence_orientation": "genomic plus strand"}
+            "native_genomic_context": metadata["native_context"], "sequence_orientation": "genomic plus strand"}
         return {"sequence": sequence, "fasta": None, "assembly": "user_sequence", "chrom": CONTIG,
                 "start": CROP_START, "end": CROP_START + CONTACT_BP, "input": receipt, "x": None,
-                "gene": gene, "output_coordinates": coordinates}
+                metadata_key: metadata, "output_coordinates": coordinates}
     if args.center is not None:
         raise ValueError("--center applies only to --gene")
     if not args.fasta.is_file():
@@ -252,6 +274,13 @@ def validate_inputs(args):
         receipt["prepared"] = prepared
     if x is not None:
         _validate_tensor(x)
+    if args.cell_type:
+        # Freeze the selected native context. Inference must use the same bytes
+        # that were hashed for cache identity, even if the reference is edited.
+        coordinates = {"assembly": args.assembly, "chrom": chrom, "start": start, "end": end}
+        return {"sequence": sequence, "fasta": None, "assembly": "user_sequence", "chrom": CONTIG,
+                "start": CROP_START, "end": CROP_START + CONTACT_BP, "input": receipt, "x": None,
+                "output_coordinates": coordinates}
     return {"sequence": None, "fasta": args.fasta.resolve(), "assembly": args.assembly,
             "chrom": chrom, "start": start, "end": end, "input": receipt, "x": x}
 
@@ -280,7 +309,7 @@ def _save_record(path, record):
 
 def _source_hashes():
     base = Path(__file__).resolve().parent.parent
-    files = ("xchroma/inference.py", "xtrain/model.py", "xtrain/inputs.py", "xtrain/predict.py",
+    files = ("xchroma/inference.py", "xchroma/runtime.py", "xtrain/model.py", "xtrain/inputs.py", "xtrain/predict.py",
              "xtrain/checkpoints/verify.py", "xtrain/checkpoints/current_model.json",
              "xatac/predict.py", "xatac/model.py", "xatac/io.py", "xatac/loss.py", "xatac/config.json")
     return {name: sha256(base / name) for name in files}
@@ -348,8 +377,7 @@ def _contact_forward(x, bundle, device, record, save):
             torch.cuda.empty_cache()
 
 
-def run(args):
-    prepared = validate_inputs(args)
+def _run_inference(args, prepared, runtime=None):
     prefix = _output_prefix(args, prepared)
     files = {"prediction": f"{prefix}_prediction.npz", "manifest": f"{prefix}_manifest.json"}
     if not args.no_plot:
@@ -366,7 +394,7 @@ def run(args):
         sources["xchroma/genes.py"] = sha256(Path(__file__).with_name("genes.py"))
     if sources["xtrain/model.py"] != read_manifest()["architecture"]["sha256"]:
         raise ValueError("Contact model source differs from the architecture bound to the weights")
-    device = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
+    device = runtime.initialize() if runtime is not None else (("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device)
     if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA was requested but is unavailable")
     torch.set_num_threads(args.threads)
@@ -387,6 +415,9 @@ def run(args):
         record["gene"] = prepared["gene"]
         record["internal_sequence_coordinates"] = internal_coordinates
         record["internal_coordinate_convention"] = f"0-based half-open offsets in {files['native_context']}"
+    if "position" in prepared:
+        record["position"] = prepared["position"]
+        record["internal_sequence_coordinates"] = internal_coordinates
     receipt_path = args.out / files["manifest"]
     save = lambda: _save_record(receipt_path, record)
     save()
@@ -397,8 +428,8 @@ def run(args):
             prepared["fasta"] = _write_fasta(args.out / files["native_context"], prepared.pop("sequence"))
             record["input"]["canonical_fasta_sha256"] = sha256(prepared["fasta"])
             record["input"]["coordinates_note"] = (
-                f"Accessibility and prepared-input metadata use local sequence offsets; {files['prediction']} and this manifest use hg38 genomic coordinates"
-                if "gene" in prepared else "Offsets in the submitted sequence, not genomic coordinates")
+                f"Accessibility and prepared-input metadata use local sequence offsets; {files['prediction']} and this manifest use {output_coordinates['assembly']} genomic coordinates"
+                if "output_coordinates" in prepared else "Offsets in the submitted sequence, not genomic coordinates")
         record["status"] = "RESOLVING_WEIGHTS"
         save()
         print(f"Resolving verified {args.profile} weights…", file=sys.stderr, flush=True)
@@ -426,7 +457,8 @@ def run(args):
             print(f"Predicting {args.cell_type} accessibility on {device}…", file=sys.stderr, flush=True)
             atac_path = args.out / files["accessibility"]
             with torch.autocast(device_type=device, enabled=False):
-                signal = predict_atac(cell["paths"], prepared["fasta"], prepared["chrom"],
+                predict_accessibility = runtime.predict_atac if runtime is not None else predict_atac
+                signal = predict_accessibility(cell["paths"], prepared["fasta"], prepared["chrom"],
                     prepared["start"], prepared["end"], atac_path, device_name=device,
                     assembly=prepared["assembly"], xchroma_scale=scale, gp99=gp99)
             del signal
@@ -440,7 +472,8 @@ def run(args):
         record["status"] = "PREDICTING_3D_GENOME"
         save()
         print(f"Predicting the 3D genome on {device}…", file=sys.stderr, flush=True)
-        mean = _contact_forward(prepared.pop("x"), contact, device, record, save)
+        mean = (runtime.contact_forward(prepared.pop("x"), contact, record, save) if runtime is not None
+                else _contact_forward(prepared.pop("x"), contact, device, record, save))
         record["inference_executed"] = True
         output = args.out / files["prediction"]
         temporary = output.with_name(f".{output.name}.tmp")
@@ -477,6 +510,114 @@ def run(args):
             record["runtime"]["cuda_peak_reserved_bytes"] = torch.cuda.max_memory_reserved()
         save()
     return record
+
+
+def prediction_identity(cell, profile="mean"):
+    """Return the registered scientific identity without loading model weights."""
+    from .weights import model_identity
+    return {"schema_version": 1, "models": model_identity(cell, profile=profile),
+            "source_sha256": _source_hashes(), "value_space": "native ln(O/E)",
+            "forward_dtype": "float32", "accumulation_dtype": "float64", "tf32": False}
+
+
+def _cache_identity(args, prepared):
+    coordinates = prepared.get("output_coordinates", {key: prepared[key] for key in ("assembly", "chrom", "start", "end")})
+    return {"prediction": prediction_identity(args.cell_type, args.profile),
+            "sequence_sha256": prepared["input"]["sequence_sha256"],
+            "coordinates": coordinates,
+            "native_context": prepared["input"].get("native_genomic_context", prepared["input"].get("context")),
+            "native_length_bp": NATIVE_BP, "contact_bin_bp": 1000}
+
+
+def _cached_result(args, prepared, matrix, producer, identity, key):
+    """Write fresh request metadata around a verified cached numerical map."""
+    import numpy as np
+    prefix = _output_prefix(args, prepared)
+    files = {"prediction": f"{prefix}_prediction.npz", "manifest": f"{prefix}_manifest.json"}
+    args.out.mkdir(parents=True, exist_ok=False)
+    internal = {name: prepared[name] for name in ("assembly", "chrom", "start", "end")}
+    coordinates = prepared.get("output_coordinates", internal)
+    record = {"status": "WRITING_CACHED_RESULT", "started_utc": datetime.now(timezone.utc).isoformat(),
+        "profile": args.profile, "cell_type": args.cell_type, "files": files, **coordinates,
+        "source_sha256": identity["prediction"]["source_sha256"],
+        "coordinate_convention": "0-based half-open", "resolution_bp": 1000,
+        "input": prepared["input"], "inference_executed": False, "completed_members": [],
+        "runtime": {"python": platform.python_version(), "numpy": np.__version__, "device": "cache"},
+        "model_id": producer["model_id"], "calibration": identity["prediction"]["models"]["accessibility"]["calibration"],
+        "cache": {"hit": True, "key": key, "producer": producer,
+                  "note": "Reused the final numerical prediction; accessibility was not recomputed."}}
+    receipt = args.out / files["manifest"]
+    try:
+        if prepared["sequence"] is not None:
+            files["native_context"] = f"{prefix}_DNA.fasta"
+            fasta = _write_fasta(args.out / files["native_context"], prepared["sequence"])
+            record["input"]["canonical_fasta_sha256"] = sha256(fasta)
+        extra = {}
+        if "gene" in prepared:
+            gene = prepared["gene"]
+            record["gene"] = gene
+            record["internal_sequence_coordinates"] = internal
+            extra = {"gene_symbol": np.array(gene["symbol"]), "center_mode": np.array(gene["center"]),
+                     "center_position": np.int64(gene["center0"]), "gene_strand": np.int8(gene["strand"])}
+        if "position" in prepared:
+            record["position"] = prepared["position"]
+            record["internal_sequence_coordinates"] = internal
+        output = args.out / files["prediction"]
+        temporary = output.with_name("." + output.name + ".tmp")
+        with temporary.open("wb") as stream:
+            np.savez_compressed(stream, prediction=matrix, **{name: np.array(value) for name, value in coordinates.items()},
+                bin_bp=np.array(1000), value_space=np.array("native ln(O/E)"), model_id=np.array(producer["model_id"]),
+                profile=np.array(args.profile), cell=np.array(args.cell_type), **extra)
+        temporary.replace(output)
+        record["output"] = {"file": output.name, "sha256": sha256(output), "shape": list(matrix.shape),
+            "dtype": str(matrix.dtype), "value_space": "native ln(O/E)", "contact_forward_count": 0,
+            "aggregation": producer["aggregation"]}
+        if not args.no_plot:
+            from .render import render_prediction
+            files["plot"] = f"{prefix}_3D_genome.png"
+            png = args.out / files["plot"]
+            display = render_prediction(output, png)
+            record["plot"] = {"file": png.name, "sha256": sha256(png), "display": display}
+        record.update(status="COMPLETE", completed_utc=datetime.now(timezone.utc).isoformat())
+    except BaseException as exc:
+        record.update(status="FAILED", error=str(exc), error_type=type(exc).__name__)
+        raise
+    finally:
+        _save_record(receipt, record)
+    return record
+
+
+def run(args, *, runtime=None):
+    """Validate, reuse a verified local map or run inference, and save results."""
+    prepared = validate_inputs(args)
+    cache_enabled = (args.cell_type is not None and args.weights_dir is None
+                     and not getattr(args, "no_cache", False))
+    if not cache_enabled:
+        return _run_inference(args, prepared, runtime=runtime)
+    from .result_cache import ResultCache
+    identity = _cache_identity(args, prepared)
+    with ResultCache(args.cache_dir).locked(identity) as entry:
+        cached = entry.read()
+        if cached is not None:
+            print("Reusing verified local prediction…", file=sys.stderr, flush=True)
+            return _cached_result(args, prepared, *cached, identity, entry.key)
+        record = _run_inference(args, prepared, runtime=runtime)
+        # Cache only scientifically complete numerical results; plotting and
+        # request labels are regenerated on each hit and are never replayed.
+        import numpy as np
+        with np.load(args.out / record["output"]["file"], allow_pickle=False) as arrays:
+            matrix = arrays["prediction"].copy()
+        provenance = {name: record[name] for name in ("model_id", "profile", "cell_type", "runtime", "completed_utc")}
+        provenance.update(calibration=record.get("calibration"), aggregation=record["output"]["aggregation"],
+                          scientific_identity=identity["prediction"])
+        try:
+            entry.write(matrix, provenance)
+            record["cache"] = {"hit": False, "key": entry.key, "stored": True}
+        except OSError as exc:
+            record["cache"] = {"hit": False, "key": entry.key, "stored": False, "error": str(exc)}
+            print(f"Prediction completed; local result cache could not be written: {exc}", file=sys.stderr)
+        _save_record(args.out / record["files"]["manifest"], record)
+        return record
 
 
 def main(argv=None):

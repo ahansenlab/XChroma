@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
   "profile": "weight_mean_10",
+  "repository": "ahansenlab/XChroma",
+  "release_tag": "website-models-20261214",
   "architecture_sha256": "cbdf052f2292e579cbed9633e6f579eb1e1ff0366cc1e6a82dc31fdd23747f53",
   "source_code_sha256": {
     "xatac/predict.py": "65637b773f959de9fb554a7013ef5da1f33a25e2ffe18ec3de28d027ff396f4e",
@@ -17,16 +19,18 @@
   "input_bp": 1048576,
   "central_output_bp": 1000000,
   "source_model_id": "xchroma_avg10_present_30500_35000",
+  "website_profile_sha256": "78ffef7948f9959b5c5f30942d9b9c24f4a2068a478519c509d74c625baf0262",
+  "public_cells_sha256": "20caba9eda25de668984424e539eaf3bae5a061e1ed76cec6c118e44e8912cfb",
+  "calibration_scope": "Fixed model-bound deployment calibration; WT and all edits share scale and gp99.",
   "contact": {
     "model_id": "xchroma_weight_mean10_30500_35000_v1",
     "members": [
       {
         "filename": "XChroma_contact_weight_mean10.pt",
-        "family": "contact",
-        "cell_type": null,
         "bytes": 15067507,
         "sha256": "a303920fa3192de6b493e0fbed281119f89c96bb81f6a7f04d72ed1d0c2fc182",
         "source_mean_sha256": "b33decb72dfcfdf3d21ed33447476bc1ad655446de617c99f9854af61224e8b7",
+        "tensor_sha256": "a1f1b81681dfee0e5aedb7c7461c130d7b90fd0e8d5d0bb3b43491ee8ab7b15d",
         "source_members": [
           {
             "filename": "xchroma_1mb_1kb.step30500.ckpt.pt",
@@ -90,8 +94,8 @@
           "tensor_count": 316
         },
         "tensor_equality_verified": true,
-        "tensor_count": 316,
         "load_weights_only_verified": true,
+        "tensor_count": 316,
         "download_url": "https://github.com/ahansenlab/XChroma/releases/download/weight-mean-20261205/XChroma_contact_weight_mean10.pt"
       }
     ]
@@ -99,14 +103,15 @@
   "cells": {
     "GM12878": {
       "model_id": "xatac_gm12878_weight_mean10_v1",
+      "label": "GM12878",
+      "species": "human",
       "members": [
         {
           "filename": "XChroma_xATAC_gm12878_weight_mean10.pt",
-          "family": "xatac",
-          "cell_type": "GM12878",
           "bytes": 146047967,
           "sha256": "6fbedb6c94d299580ba36113891c9724fe3e223caeeaebf071e00a3a3a66014b",
           "source_mean_sha256": "5b2fd1284ca391d34068360ed4d298eb8279a8437a4fe796065e58df34b9379c",
+          "tensor_sha256": "2efca3d10211786c9b9a99feb10a7607b818462e5ebf8e3f06cd047f7e5109f6",
           "source_members": [
             {
               "filename": "XChroma_xATAC_gm12878_step41000.pt",
@@ -170,7 +175,6 @@
             "tensor_count": 204
           },
           "tensor_equality_verified": true,
-          "tensor_count": 204,
           "load_weights_only_verified": true,
           "model_config": {
             "seq_len": 1048576,
@@ -197,29 +201,37 @@
             ],
             "track_mean": 0.37652507
           },
+          "tensor_count": 204,
           "download_url": "https://github.com/ahansenlab/XChroma/releases/download/weight-mean-20261205/XChroma_xATAC_gm12878_weight_mean10.pt"
         }
       ],
       "calibration": {
-        "id": "gm12878_training",
-        "ensemble": "gm12878_avg10",
-        "assembly": "GRCh38",
-        "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
-        "xchroma_scale": 1062.9903291441547,
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_GM12878_5b2fd1284ca3",
+        "profile_sha256": "e472df7417461347df95d6950b010914264939ec8300b5b6e1372a3f5c30e313",
+        "checkpoint_sha256": "5b2fd1284ca391d34068360ed4d298eb8279a8437a4fe796065e58df34b9379c",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 1074.2220295775146,
         "gp99": 6.207031,
-        "source_calibration_sha256": "e6c69645e0a9aea7ea53ee88973508c85a05a7764bf7971568a6d333d53aa659"
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "6fbedb6c94d299580ba36113891c9724fe3e223caeeaebf071e00a3a3a66014b",
+        "track_mean": 0.37652507,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
       }
     },
     "K562": {
       "model_id": "xatac_k562_weight_mean10_v1",
+      "label": "K562",
+      "species": "human",
       "members": [
         {
           "filename": "XChroma_xATAC_k562_weight_mean10.pt",
-          "family": "xatac",
-          "cell_type": "K562",
           "bytes": 146047337,
           "sha256": "3d7c5b75cee49a8a1d77f58fe46a4547b36ad2c6135d013ea9037c467cd07370",
           "source_mean_sha256": "6e4ad16f89ffb02a0bd66a8bfb931fb9125aa1ac69b9888eabea97a7e696f266",
+          "tensor_sha256": "a977d04eca6fd620707080a73d3be5d087f835674c0c3ee848718632582ef842",
           "source_members": [
             {
               "filename": "XChroma_xATAC_k562_step41000.pt",
@@ -283,7 +295,6 @@
             "tensor_count": 204
           },
           "tensor_equality_verified": true,
-          "tensor_count": 204,
           "load_weights_only_verified": true,
           "model_config": {
             "seq_len": 1048576,
@@ -310,29 +321,37 @@
             ],
             "track_mean": 0.3458327
           },
+          "tensor_count": 204,
           "download_url": "https://github.com/ahansenlab/XChroma/releases/download/weight-mean-20261205/XChroma_xATAC_k562_weight_mean10.pt"
         }
       ],
       "calibration": {
-        "id": "k562_training",
-        "ensemble": "k562_avg10",
-        "assembly": "GRCh38",
-        "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
-        "xchroma_scale": 1215.6612872453968,
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_K562_6e4ad16f89ff",
+        "profile_sha256": "f1fb9bb7179b99fb081e8f9b3b942692a1397054128afbd41e24461cbed91c96",
+        "checkpoint_sha256": "6e4ad16f89ffb02a0bd66a8bfb931fb9125aa1ac69b9888eabea97a7e696f266",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 1234.6940491612118,
         "gp99": 6.054688,
-        "source_calibration_sha256": "5182a50ddb263a82cfabe26434df1a07f9eb6d63d88288460f73369693d729f5"
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "3d7c5b75cee49a8a1d77f58fe46a4547b36ad2c6135d013ea9037c467cd07370",
+        "track_mean": 0.3458327,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
       }
     },
     "HCT116": {
       "model_id": "xatac_hct116_weight_mean10_v1",
+      "label": "HCT116",
+      "species": "human",
       "members": [
         {
           "filename": "XChroma_xATAC_hct116_weight_mean10.pt",
-          "family": "xatac",
-          "cell_type": "HCT116",
           "bytes": 146047757,
           "sha256": "ce59222cfbd8dabff3646663a7c4d7eec3ff5db93d8b85efd602bed913d21f0e",
           "source_mean_sha256": "ab87c8b7feb479715ccdab863aebcb6506c74f260988c86628ae717ca60b6838",
+          "tensor_sha256": "2b3ccb1deb0e2504ad6bf36e1d255773e5447648d4a037d0de4b8795d3d44b7e",
           "source_members": [
             {
               "filename": "XChroma_xATAC_hct116_step41000.pt",
@@ -396,7 +415,6 @@
             "tensor_count": 204
           },
           "tensor_equality_verified": true,
-          "tensor_count": 204,
           "load_weights_only_verified": true,
           "model_config": {
             "seq_len": 1048576,
@@ -423,29 +441,37 @@
             ],
             "track_mean": 1.5315732
           },
+          "tensor_count": 204,
           "download_url": "https://github.com/ahansenlab/XChroma/releases/download/weight-mean-20261205/XChroma_xATAC_hct116_weight_mean10.pt"
         }
       ],
       "calibration": {
-        "id": "hct116_training",
-        "ensemble": "hct116_avg10",
-        "assembly": "GRCh38",
-        "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
-        "xchroma_scale": 1020.3265055229913,
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_HCT116_ab87c8b7feb4",
+        "profile_sha256": "699c81e9fc20848e178ae89fea0db82b727aa39ba738c7320cdd9adc76019f39",
+        "checkpoint_sha256": "ab87c8b7feb479715ccdab863aebcb6506c74f260988c86628ae717ca60b6838",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 1093.0424084734498,
         "gp99": 6.191406,
-        "source_calibration_sha256": "f0ad6200cc99a0ab28e0355fa9a662ba5596aa740ace54e45cb1158dcba781e1"
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "ce59222cfbd8dabff3646663a7c4d7eec3ff5db93d8b85efd602bed913d21f0e",
+        "track_mean": 1.5315732,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
       }
     },
     "HepG2": {
       "model_id": "xatac_hepg2_weight_mean10_v1",
+      "label": "HepG2",
+      "species": "human",
       "members": [
         {
           "filename": "XChroma_xATAC_hepg2_weight_mean10.pt",
-          "family": "xatac",
-          "cell_type": "HepG2",
           "bytes": 146047547,
           "sha256": "2a391cb22047efbf5a0ac2e661daa872c62190f96b94d308d11dfcfabc7182b8",
           "source_mean_sha256": "28db5f5a74b75c53776b04d6985a5c3cebf44468816a89534742e021e0ce422d",
+          "tensor_sha256": "1c7e96e93241fe0164441a99449ef78dcc405350413e82d8c0f19cd9cd82c542",
           "source_members": [
             {
               "filename": "XChroma_xATAC_hepg2_step41000.pt",
@@ -509,7 +535,6 @@
             "tensor_count": 204
           },
           "tensor_equality_verified": true,
-          "tensor_count": 204,
           "load_weights_only_verified": true,
           "model_config": {
             "seq_len": 1048576,
@@ -536,29 +561,37 @@
             ],
             "track_mean": 0.34572423
           },
+          "tensor_count": 204,
           "download_url": "https://github.com/ahansenlab/XChroma/releases/download/weight-mean-20261205/XChroma_xATAC_hepg2_weight_mean10.pt"
         }
       ],
       "calibration": {
-        "id": "hepg2_training",
-        "ensemble": "hepg2_avg10",
-        "assembly": "GRCh38",
-        "scope": "Fixed TRAIN-derived contact-input calibration; native-count accessibility benchmarking does not apply this scale.",
-        "xchroma_scale": 1030.0842872846365,
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_HepG2_28db5f5a74b7",
+        "profile_sha256": "3eebabf236659ab244770e3f7246856c2c549d77ce30bf8a00ed20e8c68f3a84",
+        "checkpoint_sha256": "28db5f5a74b75c53776b04d6985a5c3cebf44468816a89534742e021e0ce422d",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 1099.5505161453525,
         "gp99": 6.132812,
-        "source_calibration_sha256": "0e605a0c980a43b48a777553d43beaf687434d2159fa96f3b11b272d4d8620ab"
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "2a391cb22047efbf5a0ac2e661daa872c62190f96b94d308d11dfcfabc7182b8",
+        "track_mean": 0.34572423,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
       }
     },
     "THP-1": {
       "model_id": "xatac_thp1_weight_mean10_v1",
+      "label": "THP-1",
+      "species": "human",
       "members": [
         {
           "filename": "XChroma_xATAC_thp1_weight_mean10.pt",
-          "family": "xatac",
-          "cell_type": "THP-1",
           "bytes": 146047337,
           "sha256": "44f20ac5b9369296b1f17225713fc46fce3cca440f618ad792a488efd880006d",
-          "source_mean_sha256": "74403784c526aeaf665ebb7c181f0dce309868f2295d7a09d4ff9c8c2685dd88",
+          "source_mean_sha256": "09cddce65ecc82d5c414aff91a8725f9daab81b072a8ebb2488b140cfaeb9650",
+          "tensor_sha256": "460c7a8bdb47dbcbf324eaf48b95b347379d00145ddfb7ba7556973416f72021",
           "source_members": [
             {
               "filename": "XChroma_xATAC_thp1_step49100.pt",
@@ -622,7 +655,6 @@
             "tensor_count": 204
           },
           "tensor_equality_verified": true,
-          "tensor_count": 204,
           "load_weights_only_verified": true,
           "model_config": {
             "seq_len": 1048576,
@@ -649,16 +681,1304 @@
             ],
             "track_mean": 0.9956007774253
           },
+          "tensor_count": 204,
           "download_url": "https://github.com/ahansenlab/XChroma/releases/download/weight-mean-20261205/XChroma_xATAC_thp1_weight_mean10.pt"
         }
       ],
       "calibration": {
-        "id": "thp1_ppif",
-        "ensemble": "thp1_avg10",
-        "assembly": "GRCh38",
-        "scope": "WT-derived scalar for the PPIF replacement study, fixed across sequence edits.",
-        "xchroma_scale": 256.8002046043317,
-        "gp99": 4.8046875
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_THP1_09cddce65ecc",
+        "profile_sha256": "f3f32fcad65096801ae989db2f593959f9ed4492d7b14a2a6b1c8fc84ff93615",
+        "checkpoint_sha256": "09cddce65ecc82d5c414aff91a8725f9daab81b072a8ebb2488b140cfaeb9650",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 254.39109447722169,
+        "gp99": 4.8046875,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "44f20ac5b9369296b1f17225713fc46fce3cca440f618ad792a488efd880006d",
+        "track_mean": 0.9956007774253,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "A549noDex": {
+      "model_id": "xatac_a549nodex_weight_mean10_20261214",
+      "label": "A549",
+      "species": "human",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_a549nodex_weight_mean10_20261214.pt",
+          "bytes": 146049034,
+          "sha256": "a5cb58e05e092e19c1f95be6a540b45c046ee55c6fd8f464d65376d52f376303",
+          "source_mean_sha256": "fa227008f57b014901c6becd44b953a7d79f7505f12ef276c9a91a58180659f2",
+          "tensor_sha256": "61f566722598d0bb58d78e4c053ef4580bd39b20d0597b8c53eb8c5f1558fef0",
+          "source_members": [
+            {
+              "sha256": "9be69ad96f091afc6216cc2658bbbc3d11dc48805f3c998fbc0baecbf280e8a9",
+              "step": 49100
+            },
+            {
+              "sha256": "12e3ea5dd732ac9825c46880c7addddfb6723cde717d4fbd7988ae0077fdf9c1",
+              "step": 49200
+            },
+            {
+              "sha256": "4ff0b25e19dabe40be8c5aebd9e07165d964201e4bdf5fac280be7edaf61e4ee",
+              "step": 49300
+            },
+            {
+              "sha256": "25fa061f3ff20538b9e71b1b2a691462ac19ab26125c03c4edfb4ce475897c6a",
+              "step": 49400
+            },
+            {
+              "sha256": "5cacbd6d09cadca6eebcb05107798ac5034ceb288434378202492af96dbeb061",
+              "step": 49500
+            },
+            {
+              "sha256": "2c57d1199fdda4e626311e14a24b594c89577b6a8b03f6b6f9559d61695fadb3",
+              "step": 49600
+            },
+            {
+              "sha256": "7a21d520800ebf872cb52100176bb75b24b205b37554aece7c954d1fcb9c2e6c",
+              "step": 49700
+            },
+            {
+              "sha256": "c8698520ffda8242d21c910a13aecf71b876a2494a2f3c2b317fbc8df6ae0397",
+              "step": 49800
+            },
+            {
+              "sha256": "096704f3fc9f84234bb6d33c808921559907b8f4925f1fbbf01d8dbce5fa7857",
+              "step": 49900
+            },
+            {
+              "sha256": "558c290d13ec35c808cb391effc94e02c1e85c564f7bf89c60dee69dece7222a",
+              "step": 50000
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; save float32",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "nonfloating_policy": "All source values identical",
+            "unequal_nonfloating_buffers_kept_last": []
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 1.5452985395547316
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_a549nodex_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_A549noDex_fa227008f57b",
+        "profile_sha256": "3b49a3da2437cddc399c751b59c89bfdc3a80270b0148977da126f07306ac29e",
+        "checkpoint_sha256": "fa227008f57b014901c6becd44b953a7d79f7505f12ef276c9a91a58180659f2",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 39.49141870871853,
+        "gp99": 2.7734375,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "a5cb58e05e092e19c1f95be6a540b45c046ee55c6fd8f464d65376d52f376303",
+        "track_mean": 1.5452985395547316,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      },
+      "aliases": [
+        "A549"
+      ]
+    },
+    "MDP": {
+      "model_id": "xatac_mdp_weight_mean10_20261214",
+      "label": "MDP",
+      "species": "mouse",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_mdp_weight_mean10_20261214.pt",
+          "bytes": 146047786,
+          "sha256": "3a9c3c3da42ca38eae2c58575468f29a5d3f380ce91ff1e0f62d1ea28fc035af",
+          "source_mean_sha256": "db6e76d6d43a7ba5f4bd450272ac4f8ab0e2ea890e6d7299ada71bee0d0f8e42",
+          "tensor_sha256": "a72775989ab4d286168f491b53e188bbefab5606603d3d0e2cdff2a04947ae32",
+          "source_members": [
+            {
+              "sha256": "2a82c79a36cbfc38077b4aceafceb3880d039768f9ca583422faaa1e8dd8fdeb",
+              "step": 45500
+            },
+            {
+              "sha256": "9ed698397627f6c4bd507402ec5f16e95efc36b3cc9fd69f728386653401d4f5",
+              "step": 46000
+            },
+            {
+              "sha256": "467dc3d493c4fdc3b5534d2a38870bf196be2083e51aa860568934939a12bf89",
+              "step": 46500
+            },
+            {
+              "sha256": "74174e141879391af447bcaaa719f3b0834ad93b821e92830717c0010406a279",
+              "step": 47000
+            },
+            {
+              "sha256": "304ed1ade79ebae65403c727f1e338eb8764bdcef0c29816d5aabcdf49c6a87a",
+              "step": 47500
+            },
+            {
+              "sha256": "6cbeda49bfac08eff6ad8acafcd6d69862cc9c29044e994f4f902698ba002147",
+              "step": 48000
+            },
+            {
+              "sha256": "1b7d1664a8aea8d1b8bde9cfcaa186c122841354e703311a81aed4e3bc60bc47",
+              "step": 48500
+            },
+            {
+              "sha256": "d1f9bdaa27815384545c76f0f4510cc90e50c6f77ecf4c89abdbbd9cd0571986",
+              "step": 49000
+            },
+            {
+              "sha256": "20d5416cab28ee5ea8c75bec076ec36870644bd0b16dfb7c42c6e7a8cfda51dc",
+              "step": 49500
+            },
+            {
+              "sha256": "6f0a8b3b8774b46f9a84839cc4641bdc229b17417c3870284752448cb0f04a7a",
+              "step": 50000
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; save float32",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "nonfloating_policy": "All source values identical",
+            "unequal_nonfloating_buffers_kept_last": []
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 1.761107990763304
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_mdp_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_MDP_db6e76d6d43a",
+        "profile_sha256": "c965d4e0ae768617a8d41b65ea9e24ee855f0da891ccf9b41a617096ee993f20",
+        "checkpoint_sha256": "db6e76d6d43a7ba5f4bd450272ac4f8ab0e2ea890e6d7299ada71bee0d0f8e42",
+        "reference_assembly": "mm39",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 54.198659133122376,
+        "gp99": 3.367188,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "3a9c3c3da42ca38eae2c58575468f29a5d3f380ce91ff1e0f62d1ea28fc035af",
+        "track_mean": 1.761107990763304,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "CDP": {
+      "model_id": "xatac_cdp_weight_mean10_20261214",
+      "label": "CDP",
+      "species": "mouse",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_cdp_weight_mean10_20261214.pt",
+          "bytes": 146047786,
+          "sha256": "63403d634584e012b0f29e1b8aaea93d0973b06248fba9961c3cf3113c811a56",
+          "source_mean_sha256": "736e856dd13a52144612ae81a35bd5e1cc3a26437dd36db7b7448f6a0e0669da",
+          "tensor_sha256": "4b5ed23731dd1c2ff8d897344e217ddedfed48bdc4a8e9e1d2e92c73ff16d851",
+          "source_members": [
+            {
+              "sha256": "ab4bf835b9f865156059bfa219a5767cd4ee2551e1d150a53ae71b7ab404abf6",
+              "step": 45500
+            },
+            {
+              "sha256": "4163810c8b13d183a7f2037d2033f6712e97332f0c71108e9d02eab3d7a2202e",
+              "step": 46000
+            },
+            {
+              "sha256": "f0d98638ab5d63ddaaa8b3cfc7e5ef331052c7a99add60018572df02f549205c",
+              "step": 46500
+            },
+            {
+              "sha256": "8f6c764844e6939c9f50165ef276a229016dd8202f2e48c6e4fc7a57d6e11e36",
+              "step": 47000
+            },
+            {
+              "sha256": "ec83519e10cbea8882595351415b106483ea395c1dc1841bc7ac0e7aa6bed8db",
+              "step": 47500
+            },
+            {
+              "sha256": "47975623a3a562125e76961eb5f25bcdbeee998fa047085b8572806ae139d326",
+              "step": 48000
+            },
+            {
+              "sha256": "89fd90d0bcfa2c921681a37161c1749f20deca333ef4e1b459c28943c5012284",
+              "step": 48500
+            },
+            {
+              "sha256": "55f2152aeecc626b790eae907a20bf6c67874ceff891ecb941a0f7f5743ab6a5",
+              "step": 49000
+            },
+            {
+              "sha256": "bd6695f743ad9a5ac0f8e36171f86aec8a8c5062a27adbcc4766165ba5fba858",
+              "step": 49500
+            },
+            {
+              "sha256": "e9398d38ff254e0de995e724e94ad6185d752193cb41a4c54144ca413aefece2",
+              "step": 50000
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; save float32",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "nonfloating_policy": "All source values identical",
+            "unequal_nonfloating_buffers_kept_last": []
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 1.4202324147672698
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cdp_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_CDP_736e856dd13a",
+        "profile_sha256": "e096b61fc2378aff59361f54718460d0ba9a7e47d08a48458315a1fe937e7e23",
+        "checkpoint_sha256": "736e856dd13a52144612ae81a35bd5e1cc3a26437dd36db7b7448f6a0e0669da",
+        "reference_assembly": "mm39",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 58.06998119647162,
+        "gp99": 3.367188,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "63403d634584e012b0f29e1b8aaea93d0973b06248fba9961c3cf3113c811a56",
+        "track_mean": 1.4202324147672698,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "precDC1": {
+      "model_id": "xatac_precdc1_weight_mean10_20261214",
+      "label": "pre-cDC1",
+      "species": "mouse",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_precdc1_weight_mean10_20261214.pt",
+          "bytes": 146048618,
+          "sha256": "269d663858704d3a2c0be1aab360e814ea7088e88a39ebaf3eb72e3903026aeb",
+          "source_mean_sha256": "5fd5d37b66100cd4594af4e9040aca872110db7c2c247e143ba5dc106b4c4283",
+          "tensor_sha256": "4d8894142a96518da99de04cf5fbba2d149c3b5e70444ecccff67b71a059929d",
+          "source_members": [
+            {
+              "sha256": "e140f9e670d6dcbf83d469d929e11d034cc609249961bd7c4e356160c7d8903b",
+              "step": 45500
+            },
+            {
+              "sha256": "8efd4fc1c0da9dfbee030d8504896c283173001325da7f7b78e1dadc35ac3771",
+              "step": 46000
+            },
+            {
+              "sha256": "268734cdee80cc5c1a46399866b1e1260ba7ff61733aba70171f6c913090b257",
+              "step": 46500
+            },
+            {
+              "sha256": "e191b77c3c8b82ac24a9478b42cb1c691268c3a70c430f183bb86b78eb80cba5",
+              "step": 47000
+            },
+            {
+              "sha256": "39d4ae6c9715e2c390a1303fa78bda28ea652af3bd93717a8c3220eeda67c7d8",
+              "step": 47500
+            },
+            {
+              "sha256": "9d4875a4602fb729547299f2c4224088160a7a0103b0110bb430edaea2cfe981",
+              "step": 48000
+            },
+            {
+              "sha256": "6d58417ae694ca06a840bf56aeedd2b27e2b2f8cec9f237e7bb8c98f22deb774",
+              "step": 48500
+            },
+            {
+              "sha256": "41ebac32f860a47360c256e4016901d00394a15947f03113abbfa79a7ed0f90f",
+              "step": 49000
+            },
+            {
+              "sha256": "1a85c883c4dc2b3a26f11fc6ab0d905cd37b305362410856295ffc2edbd9ff76",
+              "step": 49500
+            },
+            {
+              "sha256": "a9776d1acff9e6c118c96263a43dcd68f248faffa54c5954f2c1fb282d78279a",
+              "step": 50000
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; save float32",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "nonfloating_policy": "All source values identical",
+            "unequal_nonfloating_buffers_kept_last": []
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 1.8092038991821495
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_precdc1_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_precDC1_5fd5d37b6610",
+        "profile_sha256": "ea96057be5112ba7d7b58c65324ce7eecdf13c418d07d4a16387ee19a0d9dc99",
+        "checkpoint_sha256": "5fd5d37b66100cd4594af4e9040aca872110db7c2c247e143ba5dc106b4c4283",
+        "reference_assembly": "mm39",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 51.17392259767033,
+        "gp99": 3.177734,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "269d663858704d3a2c0be1aab360e814ea7088e88a39ebaf3eb72e3903026aeb",
+        "track_mean": 1.8092038991821495,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "cDC1": {
+      "model_id": "xatac_cdc1_weight_mean10_20261214",
+      "label": "cDC1",
+      "species": "mouse",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_cdc1_weight_mean10_20261214.pt",
+          "bytes": 146047994,
+          "sha256": "741b9167c52478fe43217e52843f408569637b6fc6eed04fc6c61fb9a1b4a2c7",
+          "source_mean_sha256": "7dc73a07368a617dd35e570980fdeee5241771a90305122b57c8a71d5c82e653",
+          "tensor_sha256": "a688a58b1333c11d8a0efd081c0c0344aa67598124c65b30f21b048f01ae090b",
+          "source_members": [
+            {
+              "sha256": "11ceac7ea53d11908ce4a3a565e112b1da66b4cd5b1b5175ba3f91ffac7b9244",
+              "step": 45500
+            },
+            {
+              "sha256": "0a90969d1aa0bc587eca368ef4cc9155cbf2c8a54abe56b092508bcb8393a805",
+              "step": 46000
+            },
+            {
+              "sha256": "ad771ac3743690d9d9965cc99d83942b3e686fe93884b230bfdabdea2057a623",
+              "step": 46500
+            },
+            {
+              "sha256": "e23f2f78249d095e2567e843daa2b327987055db0ff02c7dbbce5cabea1f3f54",
+              "step": 47000
+            },
+            {
+              "sha256": "0f660c8d594ea2a4d3982e0c2b6d153b3e43e5fa02c57e028c8843ee01c1a0d7",
+              "step": 47500
+            },
+            {
+              "sha256": "642e0179727c039234c3debd0e250728d9cda4aff02eb5c52bc845fd66cbc699",
+              "step": 48000
+            },
+            {
+              "sha256": "c400a448922c52a81a3f238bd3ca03c1b7a256f65123836cf605128c154c3261",
+              "step": 48500
+            },
+            {
+              "sha256": "0a449e8e7b01ed46048c20fcbc6080f1476a1698e79c4b25c59ed7ef35ea63c5",
+              "step": 49000
+            },
+            {
+              "sha256": "f06a1f7cfa8ac33d83817381d17585e9f391850a5e6a95b49ed0934de7554df7",
+              "step": 49500
+            },
+            {
+              "sha256": "91032f17e52553d0376be15a611915f8fff2af49deffdd57c926fc7c3cb13e23",
+              "step": 50000
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; save float32",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "nonfloating_policy": "All source values identical",
+            "unequal_nonfloating_buffers_kept_last": []
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 0.7264987735780964
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cdc1_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_cDC1_7dc73a07368a",
+        "profile_sha256": "1fa428da72b9e7ee1708cfe7d203bbb5480d44b5a816a93e49184c76781925fa",
+        "checkpoint_sha256": "7dc73a07368a617dd35e570980fdeee5241771a90305122b57c8a71d5c82e653",
+        "reference_assembly": "mm39",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 425.8037904784616,
+        "gp99": 5.148438,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "741b9167c52478fe43217e52843f408569637b6fc6eed04fc6c61fb9a1b4a2c7",
+        "track_mean": 0.7264987735780964,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "HAP1": {
+      "model_id": "xatac_hap1_weight_mean10_20261214",
+      "label": "HAP1",
+      "species": "human",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_hap1_weight_mean10_20261214.pt",
+          "bytes": 146048378,
+          "sha256": "e6d3bb2874323ceb8b3624893c6f8f8307caaee29a43d66dd7e8b0db1b90543c",
+          "source_mean_sha256": "c66e431a12a11dae765793ecd79932abfdc4d1a7b0df71df5d9dab47337ced83",
+          "tensor_sha256": "efc18316a020a686507794b2c029e8ce82272dfc8717e779932982b96e53bd0e",
+          "source_members": [
+            {
+              "sha256": "08e6fbbe42e01c1ab5b0fc3df186a08eea82d17c3860f2b129dc2a5e8925f5fc",
+              "step": 49100,
+              "weight": 0.1
+            },
+            {
+              "sha256": "a23a95e08504f7e0935adeb863290325066f5e9dc497d0d39f417c24e71cc0f7",
+              "step": 49200,
+              "weight": 0.1
+            },
+            {
+              "sha256": "f539ae5e3113323d1946a52eef44a0e373779be36c02fea4f5dba2d34c6f0cc4",
+              "step": 49300,
+              "weight": 0.1
+            },
+            {
+              "sha256": "8413e45a513f5f76061832b396201e24937c28f29220fea599f62b91651f31c7",
+              "step": 49400,
+              "weight": 0.1
+            },
+            {
+              "sha256": "a775c307b0efc6392e7a8a11bfa5464a1638779fe22984592b62f19ec9276cdd",
+              "step": 49500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "0e5f5423df039bb985d1ef713308c92824965e93b2fdb62eab9536141cbbe93a",
+              "step": 49600,
+              "weight": 0.1
+            },
+            {
+              "sha256": "be47267baec715c2400ee45e3ca4f4eee32e671f6289b0386ae98908fcca97d9",
+              "step": 49700,
+              "weight": 0.1
+            },
+            {
+              "sha256": "e0fc9a579a210a9ff863d9669de161acbd746c96e5801f84f320288046023ab7",
+              "step": 49800,
+              "weight": 0.1
+            },
+            {
+              "sha256": "36cbb003a09d637ec1441bcea6d193643c11012850a6e18ad5ce7ac02c788e18",
+              "step": 49900,
+              "weight": 0.1
+            },
+            {
+              "sha256": "1dfd69949e8225faf784f1ce9be291a816211140911c700b1b1e0bf10aed8e47",
+              "step": 50000,
+              "weight": 0.1
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; cast to original tensor dtype",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "batchnorm_policy": "Arithmetic mean of running_mean/running_var; no recalibration",
+            "batchnorm_recalibrated": false,
+            "nonfloating_policy": "Equal buffers retain common value; unequal buffers retain last ordered member",
+            "unequal_nonfloating_buffers_kept_last": [],
+            "tensor_count": 204
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 0.9623077603789416
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_hap1_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_HAP1_c66e431a12a1",
+        "profile_sha256": "1897f2b4b44a9761d787bda8fe4a46730b9fabb64dac24f25a50deefa4efbaf3",
+        "checkpoint_sha256": "c66e431a12a11dae765793ecd79932abfdc4d1a7b0df71df5d9dab47337ced83",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 218.21306418554082,
+        "gp99": 3.783203,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "e6d3bb2874323ceb8b3624893c6f8f8307caaee29a43d66dd7e8b0db1b90543c",
+        "track_mean": 0.9623077603789416,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "MCF7": {
+      "model_id": "xatac_mcf7_weight_mean10_20261214",
+      "label": "MCF7",
+      "species": "human",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_mcf7_weight_mean10_20261214.pt",
+          "bytes": 146048378,
+          "sha256": "27565461237be866af513e5aa973ae013e159d45b70e5a797e35d2eec4dd50ba",
+          "source_mean_sha256": "91c2a1e0fbf810adc1c1f103eab3fd339de655ad4d0282e124b549ab75305962",
+          "tensor_sha256": "ebf0e0734543dffd337ee64b27f894dd3f856b718bb109216d4ee63cc24eeca3",
+          "source_members": [
+            {
+              "sha256": "d77649fce83d66045d1d31b090a4557592904badf93707a454ff499bcdefe730",
+              "step": 45500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "0dc72d83905377fe1e975a7e5a616195acc512b2a3386e3b578a0a47e6f501cb",
+              "step": 46000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "cb09736843d5927711717385f121fc38478eaa31c76f67ca1e13cf90d761dfbe",
+              "step": 46500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "af76f21344add07a943748709af31476ac7b3d0b83a16835614901b076a1cdd1",
+              "step": 47000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "8a4a034a548a3c75c12d3eeb5cf20efd1d44348c064001fa0f352705309c9a8e",
+              "step": 47500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "23a83053bb1d2311628294eb6f090c1e137114aafb915745ac25eb6b869d60bf",
+              "step": 48000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "0433d73ab54f41973fc03610223a80a0bca67de1a28dba2d7f9571026c8b2478",
+              "step": 48500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "2405ff26b88f357514883d164167157307d93336d47d9bd8cd00e96583b54c37",
+              "step": 49000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "1d03b82d37f2f9cb4ef5082225863d550cbcd032f21855ca7202806870094ecd",
+              "step": 49500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "83a4086cc1f6799d68e308c0c7fefe083671807916663f87ed6c12dacb5bc0d6",
+              "step": 50000,
+              "weight": 0.1
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; cast to original tensor dtype",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "batchnorm_policy": "Arithmetic mean of running_mean/running_var; no recalibration",
+            "batchnorm_recalibrated": false,
+            "nonfloating_policy": "Equal buffers retain common value; unequal buffers retain last ordered member",
+            "unequal_nonfloating_buffers_kept_last": [],
+            "tensor_count": 204
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 1.5856962921025677
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_mcf7_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_MCF7_91c2a1e0fbf8",
+        "profile_sha256": "4bd90427da330daf62051b52c91bb98844cc3f6f63a7669022454d5ef8b26a46",
+        "checkpoint_sha256": "91c2a1e0fbf810adc1c1f103eab3fd339de655ad4d0282e124b549ab75305962",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 64.15850579721314,
+        "gp99": 3.525391,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "27565461237be866af513e5aa973ae013e159d45b70e5a797e35d2eec4dd50ba",
+        "track_mean": 1.5856962921025677,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "Jurkat": {
+      "model_id": "xatac_jurkat_weight_mean10_20261214",
+      "label": "Jurkat",
+      "species": "human",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_jurkat_weight_mean10_20261214.pt",
+          "bytes": 146048794,
+          "sha256": "48b3a402df460f8512401529f444f64662480c96af265db45b5b0e98541818f9",
+          "source_mean_sha256": "f0d7a79166be8329c466e6c60c80ccd1f611209ca9b68cee2cd068c2f2db1c3f",
+          "tensor_sha256": "4efce5a7e71241737809bb209b58000caaef5f1e49c5eadc2db7887929494ed0",
+          "source_members": [
+            {
+              "sha256": "4a4ef7571254c801ef0e6211b7acc384c95dfc4dae7e55a704defe0dbe1f3570",
+              "step": 45500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "e862ea028550ab28cf35862f2e91f54981a1592fef9ee8233211d75413c90385",
+              "step": 46000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "c853b1d717aed4c9183cc7b479be39b9ae8b474249f571b47b443ea48eccb5a1",
+              "step": 46500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "aa18c2d216f7d690c21880b39b3f992b9e6be1fb8de4bab6975fb39c5eea39c5",
+              "step": 47000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "495cdd1f1fd28fee5f6677a1c4dfc8293f3108e5a4529537567f0d563d1ce7fa",
+              "step": 47500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "18989ac6e00abfc8c523e56bb4cae9b1cab729b42513f42ab3a9f145c877b6d0",
+              "step": 48000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "7782510c8de2afee990d8534fe62ecd3b70ccfe2959f7212652bfffbcd700c65",
+              "step": 48500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "d638a27367aec3a17f55e6ef4e7b4726d8ce9cac387349cf1b77ef5c805b2391",
+              "step": 49000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "9e885b08184e230fe44e05bd7b6e262c301ca8be4fc11a8a5aee22b6f3234173",
+              "step": 49500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "9417445f33aecaa0eccf834c63c54df637fe4f797e72503fed04c3451ed548ec",
+              "step": 50000,
+              "weight": 0.1
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; cast to original tensor dtype",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "batchnorm_policy": "Arithmetic mean of running_mean/running_var; no recalibration",
+            "batchnorm_recalibrated": false,
+            "nonfloating_policy": "Equal buffers retain common value; unequal buffers retain last ordered member",
+            "unequal_nonfloating_buffers_kept_last": [],
+            "tensor_count": 204
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 2.1525416730927773
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_jurkat_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_Jurkat_f0d7a79166be",
+        "profile_sha256": "c1d5f40665a92f45072a424bfbc028f412b9334bbc0ec05af3a340dc5d75e279",
+        "checkpoint_sha256": "f0d7a79166be8329c466e6c60c80ccd1f611209ca9b68cee2cd068c2f2db1c3f",
+        "reference_assembly": "hg38",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 25.562034738701676,
+        "gp99": 2.302734375,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "48b3a402df460f8512401529f444f64662480c96af265db45b5b0e98541818f9",
+        "track_mean": 2.1525416730927773,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "CD8_Naive": {
+      "model_id": "xatac_cd8_naive_weight_mean10_20261214",
+      "label": "Naive CD8 T cell",
+      "species": "mouse",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_cd8_naive_weight_mean10_20261214.pt",
+          "bytes": 146049418,
+          "sha256": "6002541fefabee96561cbe7598f79137543350eab68a2b903b05b2b9b22cf7ec",
+          "source_mean_sha256": "63a94a86f0e104e0f0660c426054714e39e29f7c81e86969013d54f2a7dee22f",
+          "tensor_sha256": "d35bb718528f5fa0b404c0f3ac4d0e0a8c37038266ca313124832e4ef945ed9f",
+          "source_members": [
+            {
+              "sha256": "b98b27296fb4690b83941b3588c66d16490adcb7698e0feb31855c038aca715d",
+              "step": 45500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "29ffd0f61e79413bb912869cc92f884bc0778c2177da4b48ca0f7812c00f1762",
+              "step": 46000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "9aeaa1631b4af3ed3ab697af2af8ef9612c0c9e26ec97b1eeb24e6ddb8d68558",
+              "step": 46500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "f3f577847b68f350dda7aae0dc5111bc1a935b5acaeb147afefcdb2b2a4a5886",
+              "step": 47000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "2ec9ad883b6b503601262cdcfccecff7f43738d47f8fb229d6469c7ec75e98c7",
+              "step": 47500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "7e75cef204bfa457cc87f5cd4325420c560dd2f0db79f1a5643beb2fdad798d6",
+              "step": 48000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "363c32cf6dba203b97861ab6174e3acdb73725b5c12679f59a1fb34fbfa9dbed",
+              "step": 48500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "4a8a8806a22d7c8c0b06d8478cae1582886e5031d50a991effd662c6248ecf03",
+              "step": 49000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "d50f318f5fb9d6f92e7e63c748781dbef3ae31ab1f7d86ed1371ec9bf3bf5b1a",
+              "step": 49500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "9d7bc31447c60fe8c652fc825a6149808cd6bf522fff1ac9dd9a030003483fa8",
+              "step": 50000,
+              "weight": 0.1
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; cast to original tensor dtype",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "batchnorm_policy": "Arithmetic mean of running_mean/running_var; no recalibration",
+            "batchnorm_recalibrated": false,
+            "nonfloating_policy": "Equal buffers retain common value; unequal buffers retain last ordered member",
+            "unequal_nonfloating_buffers_kept_last": [],
+            "tensor_count": 204
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 4.0220878932241835
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_naive_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_CD8_Naive_63a94a86f0e1",
+        "profile_sha256": "cd8e5aba99b0e36574c6654e92a73cb05d0ec6305b8edb935665568c0534eacc",
+        "checkpoint_sha256": "63a94a86f0e104e0f0660c426054714e39e29f7c81e86969013d54f2a7dee22f",
+        "reference_assembly": "mm10",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 19.647148565224292,
+        "gp99": 1.861328125,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "6002541fefabee96561cbe7598f79137543350eab68a2b903b05b2b9b22cf7ec",
+        "track_mean": 4.0220878932241835,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "CD8_MemoryPrecursor": {
+      "model_id": "xatac_cd8_memoryprecursor_weight_mean10_20261214",
+      "label": "Memory precursor CD8 T cell",
+      "species": "mouse",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_cd8_memoryprecursor_weight_mean10_20261214.pt",
+          "bytes": 146051690,
+          "sha256": "e82c6976e632c49ba1ca69887a72da7981068451d9aa19aa90186ed745f26ed1",
+          "source_mean_sha256": "e00afe4454c2af9560cf1b65386bdb541d395bcb9d59b33a673e19bad3b3e9ae",
+          "tensor_sha256": "58ffa4e0a8fad4c998bb6bb7a6d354555d0b469b25f7fc3e6633f91d4759c58b",
+          "source_members": [
+            {
+              "sha256": "b8bebdb64639b2068ce4174dc4141aa753004b38a283cddbd522e3296fd852e2",
+              "step": 45500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "6cab1f6927b93b35bd755f021339096b6c7ee6f6b2cc39fc9a3cafc3599bceaa",
+              "step": 46000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "f66e7e355f841f7c263a826ae0691b51c6b8014de03dc8ca998ca8c16f410e87",
+              "step": 46500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "cb26a4c59490ee913428e9645dca880432b0948fc31302e2070fcffd6e1cf645",
+              "step": 47000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "9be13c02dfc1698cb37831ad0266c8bd400b17ade510384b7446c4afaabe0f8e",
+              "step": 47500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "e81e733eeff900f22b6e8e6a521ace8026b2e18b05aa95fc123729a0faf10dc6",
+              "step": 48000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "526021c8e1c09e586bb3ed11df2fe22d9b55b9e6196a17a0b30d7cc2a1c7b39d",
+              "step": 48500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "817b3b76526affe908a79464f3cdf541fa888b17b8ba75007126b517997e04f8",
+              "step": 49000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "e8cc34135b568cc3efd5b02ababf5195469a5f96ae79ce7c492de07f3d32786c",
+              "step": 49500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "6192b317262567a0479739bc9af3722e718d379fd90532600b99d0f6a5541688",
+              "step": 50000,
+              "weight": 0.1
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; cast to original tensor dtype",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "batchnorm_policy": "Arithmetic mean of running_mean/running_var; no recalibration",
+            "batchnorm_recalibrated": false,
+            "nonfloating_policy": "Equal buffers retain common value; unequal buffers retain last ordered member",
+            "unequal_nonfloating_buffers_kept_last": [],
+            "tensor_count": 204
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 5.1067408558634
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_memoryprecursor_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_cd8_memoryprecursor_fixed_calibration_20261209_v1",
+        "calibration_id": "fixed_model_v1_CD8_MemoryPrecursor_e00afe4454c2",
+        "profile_sha256": "37407415537647b999bbbd61f9a9492afdfc18ce22a311c5f3f5ccab528a463d",
+        "checkpoint_sha256": "e00afe4454c2af9560cf1b65386bdb541d395bcb9d59b33a673e19bad3b3e9ae",
+        "reference_assembly": "mm10",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 18.469133412695374,
+        "gp99": 1.734375,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "e82c6976e632c49ba1ca69887a72da7981068451d9aa19aa90186ed745f26ed1",
+        "track_mean": 5.1067408558634,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
+      }
+    },
+    "CD8_TerminalEffector": {
+      "model_id": "xatac_cd8_terminaleffector_weight_mean10_20261214",
+      "label": "Terminal effector CD8 T cell",
+      "species": "mouse",
+      "members": [
+        {
+          "filename": "XChroma_xATAC_cd8_terminaleffector_weight_mean10_20261214.pt",
+          "bytes": 146051898,
+          "sha256": "0580cc877e79f3e35c936dd28ed2c2949921c462a9416c66d6766213a122f0ea",
+          "source_mean_sha256": "08b01bda9b680ed814885428d1b416c653453e60dba4da1362910280c5030e46",
+          "tensor_sha256": "8aad50f2c41c3322e9f11dcaf92ef387475e1a349ff7d1dc0730e8457552d3e3",
+          "source_members": [
+            {
+              "sha256": "5f98b26474cb4e0b01625e649727b9d02cc09687c538f0f0e86a2d4cd5c9043e",
+              "step": 45500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "0200cace3f6bf1293c75163d0d92b40bd7fa3aada3563f6f6a3bafe32391c8aa",
+              "step": 46000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "5e00aa2d4332724b2a40143734d4d85ded72a62fd9ea700a97e5302697b65f7d",
+              "step": 46500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "5476a24e9855f51b2b8de9d65fb2ca99c8fb27e96388fe588836bf91ae7b39d6",
+              "step": 47000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "641e4d031feab0a5f7de1800bed2dde51677611d9cfb178eab5de6d07a3eeba7",
+              "step": 47500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "bd44af6e2ce45d520eb4010699b26669b3d459deb62d508880ef24cd0daf30f0",
+              "step": 48000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "27032386c5e8f64631dc8f26ff009de01b45e58abd74fae416e25645a80aeadd",
+              "step": 48500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "c4adb3c257ce5ba826b20739a7adf827dea26c2d59904fc04b1fe70ab5a1bee4",
+              "step": 49000,
+              "weight": 0.1
+            },
+            {
+              "sha256": "446d93d78a0b6664380ad1d1759a4c688873151db07de9d2364f217ed5163d0b",
+              "step": 49500,
+              "weight": 0.1
+            },
+            {
+              "sha256": "12d2a26d2888d93f704afa8549d0714efcdb5f71b6146fad8b1a1a012d7b57ff",
+              "step": 50000,
+              "weight": 0.1
+            }
+          ],
+          "averaging_policy": {
+            "member_count": 10,
+            "accumulation": "CPU float64; cast to original tensor dtype",
+            "floating_policy": "Arithmetic mean of parameters and floating buffers",
+            "batchnorm_policy": "Arithmetic mean of running_mean/running_var; no recalibration",
+            "batchnorm_recalibrated": false,
+            "nonfloating_policy": "Equal buffers retain common value; unequal buffers retain last ordered member",
+            "unequal_nonfloating_buffers_kept_last": [],
+            "tensor_count": 204
+          },
+          "tensor_equality_verified": true,
+          "load_weights_only_verified": true,
+          "model_config": {
+            "seq_len": 1048576,
+            "width": 512,
+            "n_dilated": 13,
+            "dilation_cycles": 1,
+            "pool_factors": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              1
+            ],
+            "up_factors": [
+              5,
+              5,
+              5
+            ],
+            "up_channels": [
+              128,
+              64,
+              32
+            ],
+            "grad_checkpoint": true,
+            "track_mean": 3.4296260367756117
+          },
+          "tensor_count": 204,
+          "download_url": "https://github.com/ahansenlab/XChroma/releases/download/website-models-20261214/XChroma_xATAC_cd8_terminaleffector_weight_mean10_20261214.pt",
+          "publication_status": "pending"
+        }
+      ],
+      "calibration": {
+        "release_id": "dna2atac_fixed_calibration_20261207_v1",
+        "calibration_id": "fixed_model_v1_CD8_TerminalEffector_08b01bda9b68",
+        "profile_sha256": "39080bd36b2bd5632d8d32124770e3777515484b057c62ca57db534b5e9a32a3",
+        "checkpoint_sha256": "08b01bda9b680ed814885428d1b416c653453e60dba4da1362910280c5030e46",
+        "reference_assembly": "mm10",
+        "recipe": "fixed_panel_coverage_ratio",
+        "xchroma_scale": 21.429659850264535,
+        "gp99": 1.7236328125,
+        "formula": "log1p(inverse_scaled_predicted_sites * scale) / gp99",
+        "input_unit": "inverse_scaled_1bp_sites",
+        "download_checkpoint_sha256": "0580cc877e79f3e35c936dd28ed2c2949921c462a9416c66d6766213a122f0ea",
+        "track_mean": 3.4296260367756117,
+        "edit_rule": "WT and all edits share immutable model-bound scale and gp99"
       }
     }
   }

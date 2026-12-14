@@ -23,6 +23,9 @@ def main(argv=None):
     args = parser.parse_args(argv[:1])
     remaining = argv[1:]
     if args.command == "predict":
+        if any(arg in ("--genes", "--bed") or arg.startswith(("--genes=", "--bed=")) for arg in remaining):
+            from .batch import main as predict_batch
+            return predict_batch(remaining)
         from .inference import main as predict
         return predict(remaining)
     if args.command in ("download", "cells"):
@@ -49,12 +52,11 @@ def models_main(command, argv):
         parser.add_argument("--cache-dir", type=Path)
         parser.add_argument("--offline", action="store_true", help="Verify cached files without network access")
     args = parser.parse_args(argv)
-    from .weights import available_cell_types, ensure_contact_weights, ensure_cell_weights, canonical_cell_type
+    from .weights import available_cell_types, ensure_contact_weights, ensure_cell_weights, canonical_cell_type, cell_metadata
     try:
         if command == "cells":
-            # The single-command predictor exposes the five calibrated website cells.
-            # Other original xATAC ensembles remain available to advanced download users.
-            print("\n".join(available_cell_types(profile="mean")))
+            print("\n".join(cell_metadata(cell, profile=args.profile)["label"]
+                            for cell in available_cell_types(profile=args.profile)))
             return
         if args.cell_type:
             canonical_cell_type(args.cell_type, profile=args.profile)

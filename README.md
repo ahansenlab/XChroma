@@ -24,7 +24,7 @@ pip install xchroma
 
 Use Python **3.10–3.12** on Linux or macOS. Inference runs on your own NVIDIA GPU
 when CUDA is available, otherwise on CPU. To update an older installation, run
-`pip install --upgrade xchroma`. The result naming and folder opening below use **0.3.3 or later**.
+`pip install --upgrade xchroma`. Batch prediction, mouse references and the Python API below require **0.4.0 or later**.
 
 ### Gene name + cell type
 
@@ -32,13 +32,15 @@ when CUDA is available, otherwise on CPU. To update an older installation, run
 xchroma predict --gene MYC --cell-type K562
 ```
 
-XChroma finds the human gene in **hg38/GRCh38**, downloads only the surrounding
+XChroma finds the gene, downloads only the surrounding
 reference DNA from [Ensembl](https://rest.ensembl.org/), and predicts a **1-Mb
 3D-genome map centered on the transcription start site (TSS)** at **1-kb
 resolution**. The TSS is where RNA transcription begins; centering on it places
 the gene's promoter region in the middle of the map. XChroma uses the TSS of
 Ensembl's canonical transcript. No DNA file, whole-genome download or additional
 centering option is needed. Gene symbols and Ensembl gene IDs are accepted.
+Human cells default to **hg38**, mouse cells to **mm39**; `--assembly hg38`,
+`--assembly mm39` or `--assembly mm10` explicitly selects the reference DNA.
 
 ### DNA sequence + cell type
 
@@ -50,10 +52,49 @@ Supply one **1,048,576-base** sequence containing A/C/G/T/N, in plain-text TXT
 or single-record FASTA format. XChroma predicts the central **1,000,000 bp** at
 **1-kb resolution**. You can supply an edited sequence in the same way.
 
+### A list of genes or genomic regions
+
+Put one gene per line in `genes.txt`, then run:
+
+```bash
+xchroma predict --genes genes.txt --cell-type K562 --out genes_K562
+```
+
+One model pair stays loaded for the batch. A result is saved for each input,
+and `summary.tsv` lists the completed and failed rows. Resume an interrupted
+batch with the same command plus `--resume`; verified completed rows are skipped.
+
+For BED input, each interval's midpoint centers a 1-Mb prediction:
+
+```bash
+xchroma predict --bed regions.bed --genome-fa hg38.fa --assembly hg38 --cell-type K562
+```
+
+The reference FASTA must be indexed. BED coordinates are **0-based, half-open**;
+no whole-genome inference or score calculation is requested by this command.
+
+### Python / notebooks
+
+```python
+from xchroma import Predictor
+
+with Predictor("K562") as model:
+    myc = model.predict_gene("MYC")
+    tp53 = model.predict_gene("TP53")
+    matrix = myc.matrix  # 1000 × 1000, native ln(O/E)
+    print(myc.output_dir)
+```
+
+Models load on demand and are reused. Repeating the same sequence, cell model,
+reference context and inference settings reuses the verified local prediction
+cache. Cached results do not run the GPU again. Python and batch calls do not
+open file-manager windows.
+
 ### Cell types and results
 
-Available cells: **GM12878, HCT116, HepG2, K562 and THP-1**. Names are
-case-insensitive; `THP1` is also accepted.
+Run `xchroma cells` for the available public cell types. Names are
+case-insensitive; `THP1` and `A549` are accepted aliases. The selected cell model
+and reference assembly are separate choices.
 
 Results are saved automatically to `MYC_K562/` or `dna_GM12878/` for the examples
 above. Add `--out my_folder` to choose a different location.
@@ -77,10 +118,10 @@ The first prediction automatically downloads **two averaged checkpoints**, about
 **161 MB** in total: one shared XChroma model and one DNA-to-accessibility model
 for the selected cell type. Each checkpoint is the parameter average of ten
 source checkpoints, matching the default **xchroma.ai** inference profile.
-Later runs reuse the cache; choosing another cell type downloads only its
-cell-specific model. No manual weight setup is required.
+Later runs reuse the weight and prediction caches; choosing another cell type
+downloads only its cell-specific model. No manual weight setup is required.
 
-See the [package guide](docs/usage.md) for offline use, reference-genome intervals,
+See the [package guide](docs/usage.md) for batch inputs, resume, cache control, offline use, reference-genome intervals,
 measured ATAC inputs, the original ten-output ensemble and calibration details.
 For training and source interfaces, see the [contact-model guide](xtrain/GETTING_STARTED.md),
 [DNA-to-accessibility guide](xatac/README.md) and [metrics library](xbench/).
